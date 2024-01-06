@@ -27,7 +27,7 @@ jobs:
       #默认地址
       WRT_IP: 192.168.1.1
       #默认源码
-      WRT_URL: https://github.com/coolsnowwolf/lede.git
+      WRT_URL: https://github.com/openwrt/openwrt.git
       #默认分支
       WRT_BRANCH: master
       #仅输出配置文件，可选参数
