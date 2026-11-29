@@ -89,7 +89,7 @@
 | 代理 | `luci-app-homeproxy`（同 QCA，sing-box 内核） |
 | 插件 | `luci-app-natmapt` + Telegram 通知、`luci-app-ddns-go`、`luci-app-autoreboot`、`luci-app-mini-diskmanager`、`luci-app-msd_lite`、`luci-app-samba4`、`luci-app-uhttpd`、`luci-app-zerotier`、`luci-app-iptv`、`luci-app-cpufreq`、`luci-app-pon`（pon_userspace feed）、`luci-proto-wireguard` |
 | 组件 | `autocore`、`automount`、`curl`、`wireguard-tools`、`stuntman-client`（natmapt STUN）、`kmod-nf-tproxy`/`kmod-nft-tproxy`（透明代理）、`kmod-nf-conntrack-bridge`（AN7583 已无 profile 默认提供） |
-| 关闭 | `luci-app-vlmcsd`、`luci-app-wol`、`luci-app-attendedsysupgrade`（与 QCA 相同） |
+| 关闭 | `luci-app-vlmcsd`、`luci-app-wol`、`luci-app-attendedsysupgrade`（与 QCA 相同），另禁用 `kmod-input-gpio-keys-polled`（避免与默认 `kmod-gpio-button-hotplug` 重复注册 `gpio-keys-polled`） |
 | 参数 | `CONFIG_FEED_pon_drivers/pon_userspace=y`（pon feed 必须开启，与 QCA 的 `=n` 相反）、`CONFIG_TARGET_ROOTFS_INITRAMFS=y`、`CCACHE`/`DEVEL` |
 | 相对 QCA 少 | `luci-app-upnp`、`luci-app-wolultra`、fullconenat-sonic 与各 kmod/组件清单（PONWRT 的内核组件由 ponwrt 源码 target 默认提供） |
 
