@@ -12,7 +12,7 @@ FIX() {
 	local GUARD=$2
 	shift 2
 
-	[ -d "$GUARD" ] || return 0
+	[ -d "$GUARD" ] || [ -f "$GUARD" ] || return 0
 
 	echo " "
 	if "$@"; then
@@ -21,6 +21,10 @@ FIX() {
 		echo "$NAME fix failed; continuing!"
 	fi
 }
+
+#关闭GnuTLS的TPM2自动探测，避免引入未声明的TSS2依赖（上游 66760ee）
+GNUTLS_FILE="$FEEDS_PATH/packages/libs/gnutls/Makefile"
+FIX "gnutls" "$GNUTLS_FILE" sed -i '/package.mk/a CONFIGURE_ARGS += --without-tpm2' "$GNUTLS_FILE"
 
 #修改argon主题字体和颜色
 FIX "theme-argon" "$PACKAGE_PATH/luci-theme-argon" sed -i \
