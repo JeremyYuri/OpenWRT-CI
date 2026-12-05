@@ -1,5 +1,9 @@
 #科学插件调整（ponwrt 专用通用配置，与 QCA 平台的 GENERAL.txt 分开维护）
-CONFIG_PACKAGE_luci-app-homeproxy=y
+#代理插件：默认 nikki (mihomo)，不再使用 homeproxy/sing-box
+CONFIG_PACKAGE_luci-app-nikki=y
+CONFIG_PACKAGE_luci-i18n-nikki-zh-cn=y
+CONFIG_PACKAGE_nikki=y
+CONFIG_PACKAGE_mihomo-meta=y
 #增加插件
 CONFIG_PACKAGE_luci-app-autoreboot=y
 CONFIG_PACKAGE_luci-app-cpufreq=y
@@ -34,13 +38,44 @@ CONFIG_PACKAGE_luci-app-pon=y
 CONFIG_PACKAGE_automount=y
 CONFIG_PACKAGE_curl=y
 CONFIG_PACKAGE_wireguard-tools=y
-#透明代理内核支持（homeproxy/natmapt 使用）
+#透明代理内核支持（nikki/natmapt 使用）
 CONFIG_PACKAGE_kmod-nf-tproxy=y
 CONFIG_PACKAGE_kmod-nft-tproxy=y
+#nikki 运行时依赖，显式置 y 防止 defconfig 降级为 =m
+CONFIG_PACKAGE_kmod-nft-socket=y
+CONFIG_PACKAGE_kmod-dummy=y
+CONFIG_PACKAGE_kmod-inet-diag=y
+CONFIG_PACKAGE_kmod-tun=y
+CONFIG_PACKAGE_ip-full=y
+CONFIG_PACKAGE_yq=y
 #natmapt 的 STUN 客户端依赖（muink/openwrt-stuntman 提供）
 CONFIG_PACKAGE_stuntman-client=y
 #内核组件（AN7583 子平台已无 profile 默认提供，显式保留；AN7581 自动选中）
 CONFIG_PACKAGE_kmod-nf-conntrack-bridge=y
+#与设备实装镜像对齐（源：本地镜像 manifest；AN7583 无 profile 默认包，显式 =y 防缺漏，AN7581 冗余无害）
+CONFIG_PACKAGE_luci-app-aurora-config=y
+CONFIG_PACKAGE_luci-i18n-aurora-config-zh-cn=y
+CONFIG_PACKAGE_bash=y
+CONFIG_PACKAGE_coreutils-timeout=y
+CONFIG_PACKAGE_parted=y
+CONFIG_PACKAGE_e2fsprogs=y
+CONFIG_PACKAGE_lsblk=y
+CONFIG_PACKAGE_fdisk=y
+CONFIG_PACKAGE_kmod-usb3=y
+CONFIG_PACKAGE_kmod-usb-xhci-hcd=y
+CONFIG_PACKAGE_kmod-usb-ledtrig-usbport=y
+CONFIG_PACKAGE_kmod-usb-storage-extras=y
+CONFIG_PACKAGE_kmod-fs-ntfs=y
+CONFIG_PACKAGE_kmod-airoha-en7572=y
+CONFIG_PACKAGE_kmod-phy-airoha-en8811h=y
+CONFIG_PACKAGE_airoha-en8811h-firmware=y
+CONFIG_PACKAGE_kmod-phy-aeonsemi-as21xxx=y
+CONFIG_PACKAGE_aeonsemi-as21xxx-firmware=y
+CONFIG_PACKAGE_kmod-pwm-airoha=y
+CONFIG_PACKAGE_kmod-leds-pwm=y
+CONFIG_PACKAGE_kmod-input-core=y
+CONFIG_PACKAGE_kmod-regulator-userspace-consumer=y
+CONFIG_PACKAGE_fit-check-sign=y
 #声卡驱动禁用（ponwrt/immortalwrt 两源内核 CONFIG_SOUND 均为 not set，包层默认无声卡；显式 =n 防上游默认漂移）
 CONFIG_PACKAGE_kmod-sound-core=n
 CONFIG_PACKAGE_kmod-usb-audio=n
