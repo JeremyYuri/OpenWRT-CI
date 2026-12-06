@@ -29,6 +29,7 @@ on:
           - PONWRT-AN7581
           - PONWRT-AN7583
           - ROCKCHIP
+          - ZWRT-ZX279133
           - X86
           - TEST
       SOURCE:
@@ -40,9 +41,10 @@ on:
           - immortalwrt/immortalwrt
           - LiBwrt/LibWrt
           - zhoufla/ponwrt
+          - fxfall/ZWRT
       BRANCH:
         default: 'owrt'
-        description: '源码分支，zhoufla/ponwrt 使用 master，LiBwrt/LibWrt 使用 25.12-nss。'
+        description: '源码分支，zhoufla/ponwrt 与 fxfall/ZWRT 使用 master，LiBwrt/LibWrt 使用 25.12-nss。'
         required: true
         type: string
       PACKAGE:
@@ -89,6 +91,6 @@ jobs:
       #仅输出配置文件
       WRT_TEST: ${{inputs.TEST || false}}
       #通用插件配置（PONWRT 机型自动使用 ponwrt 专用文件，其余用 GENERAL.txt）
-      WRT_GENERAL_FILE: ${{ startsWith(inputs.CONFIG, 'PONWRT') && 'GENERAL-PONWRT' || 'GENERAL' }}
+      WRT_GENERAL_FILE: ${{ startsWith(inputs.CONFIG, 'PONWRT') && 'GENERAL-PONWRT' || startsWith(inputs.CONFIG, 'ZWRT') && 'GENERAL-ZWRT' || 'GENERAL' }}
       #平台专属追加片段（LIBWRT 配置追加 NSS 档位 / 全锥 NAT）
       WRT_EXTRA_CONFIG: ${{ startsWith(inputs.CONFIG, 'LIBWRT') && 'LIBWRT' || '' }}

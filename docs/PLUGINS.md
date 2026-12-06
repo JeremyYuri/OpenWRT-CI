@@ -10,7 +10,7 @@
 
 | 层 | 位置 | 作用范围 |
 |---|---|---|
-| 1 | `Config/GENERAL.txt`（QCA / LIBWRT 平台）/ `Config/GENERAL-PONWRT.txt`（PONWRT 平台） | 通用插件，由 `WRT_GENERAL_FILE` 指定，追加到对应非 TEST 配置之后（`WRT-CORE.yml` 的 Custom Settings 步骤） |
+| 1 | `Config/GENERAL.txt`（QCA / LIBWRT 平台）/ `Config/GENERAL-PONWRT.txt`（PONWRT 平台）/ `Config/GENERAL-ZWRT.txt`（ZWRT 平台） | 通用插件，由 `WRT_GENERAL_FILE` 指定，追加到对应非 TEST 配置之后（`WRT-CORE.yml` 的 Custom Settings 步骤） |
 | 2 | `Config/平台.txt` | 各平台/机型专属（设备列表、WiFi 驱动、平台硬件支持） |
 | 2.5 | `Config/LIBWRT.txt` | LIBWRT-* 配置专属追加片段（`WRT_EXTRA_CONFIG`）：NSS 内存档位/加速模块、全锥 NAT |
 | 3 | `Scripts/Settings.sh` | 强制追加 `luci`、简体中文语言包、`luci-theme-aurora`、`luci-app-aurora-config` |
@@ -27,6 +27,7 @@
   - QCA 等配置（默认）→ `Config/GENERAL.txt`
   - `LIBWRT-*` 配置 → `Config/GENERAL.txt` + `Config/LIBWRT.txt`（`WRT_EXTRA_CONFIG` 追加，仅平台差异）
   - `PONWRT-*` 配置（`PONWRT-ALL.yml` 显式指定，`WRT-TEST.yml` 按前缀自动派生）→ `Config/GENERAL-PONWRT.txt`
+  - `ZWRT-*` 配置（`ZWRT-ALL.yml` 显式指定，`WRT-TEST.yml` 按前缀自动派生）→ `Config/GENERAL-ZWRT.txt`
 
 ## 二、通用插件（QCA 平台固件均包含）
 
@@ -93,6 +94,18 @@
 | 参数 | `CONFIG_FEED_pon_drivers/pon_userspace=y`（pon feed 必须开启，与 QCA 的 `=n` 相反）、`CONFIG_TARGET_ROOTFS_INITRAMFS=y`、`CCACHE`/`DEVEL` |
 | 相对 QCA 少 | `luci-app-upnp`、`luci-app-wolultra`、fullconenat-sonic 与各 kmod/组件清单（PONWRT 的内核组件由 ponwrt 源码 target 默认提供） |
 
+### ZWRT 平台差异（GENERAL-ZWRT.txt）
+
+`Config/GENERAL-ZWRT.txt` 是 `fxfall/ZWRT` 源码（`ZWRT-ZX279133` / SG350H）专用的通用配置，与设备现网实装清单对齐：
+
+| 项 | 内容 |
+|---|---|
+| 代理 | `honk` + `luci-app-honk`（由 `Scripts/Packages.sh` 从 `kenzok8/openwrt-honk` 拉取）；开启内核 `DEBUG_INFO_BTF` / `BPF_EVENTS` / `XDP_SOCKETS` / `DWARVES`（关闭 `DEBUG_INFO_REDUCED`）供 honk eBPF 使用 |
+| 插件 | `luci-app-autoreboot`、`luci-app-cpufreq`、`luci-app-ddns-go`、`luci-app-mini-diskmanager`、`luci-app-natmapt` + Telegram 通知、`luci-app-package-manager`、`luci-app-uhttpd`、`luci-app-zerotier`、`luci-app-zte-iptv`、`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-proto-wireguard` |
+| 主题 | 仅保留默认 `luci-theme-bootstrap` 与 `luci-theme-aurora`（含 `luci-app-aurora-config`），显式关闭 `design`、`aerowrt`、`argon` |
+| 关闭 | `luci-app-prism`、`luci-app-flowproxy`、`dae`、`luci-app-attendedsysupgrade`、`luci-app-wol`、`luci-app-vlmcsd`、`luci-app-msd_lite`、`msd_lite` |
+| 参数 | `CCACHE=y`、`DEVEL=y`、`TARGET_ROOTFS_INITRAMFS=y`、`TARGET_ROOTFS_INITRAMFS_SEPARATE=y`（同时产出 `squashfs-sysupgrade.bin` 与 `initramfs.itb`） |
+
 ## 三、平台专属差异
 
 各平台机型配置相对其通用配置（QCA 为 `GENERAL.txt`，PONWRT 为 `GENERAL-PONWRT.txt`）的差异（已用 diff 核实）：
@@ -100,6 +113,7 @@
 | 配置 | 差异内容 | 说明 |
 |---|---|---|
 | `PONWRT-AN7581` / `PONWRT-AN7583` | 仅 `CONFIG_TARGET_airoha(_an7581/_an7583)` + `TARGET_MULTI_PROFILE` + `TARGET_ALL_PROFILES` | 一次构建子平台全部机型；TF-A/U-Boot/NPU 固件由 profile 默认值自动选择 |
+| `ZWRT-ZX279133` | 仅 `CONFIG_TARGET_zte` + `CONFIG_TARGET_zte_zx279133` + `star_sg350h` | 单机型构建 STAR SG350H（保留 initramfs，启用内核 BTF 供 honk 使用） |
 | `IPQ60XX-WIFI-NO` | 显式关闭 `kmod-ath`、`kmod-ath11k(-ahb/-pci)` 及 ath11k 固件 | 无 WiFi 编译；`Settings.sh` 会将 DTS 替换为 `ipq6018-nowifi.dtsi`，释放 Q6 内存 |
 | `IPQ807X-WIFI-NO` | 同上（另有 `ath10k-firmware-qca9887`） | 同上，DTS 替换为 `ipq8074-nowifi.dtsi` |
 | `IPQ60XX-WIFI-YES` / `IPQ807X-WIFI-YES` | 无额外包 | WiFi 驱动由平台默认配置提供 |
@@ -140,7 +154,7 @@
 | 分类 | 插件 |
 |---|---|
 | 主题 | argon、fluent、footstrap、kucat、kucat-config、shadcn、vantage（上游新默认主题，本项目沿用 aurora，故仅克隆备用） |
-| 代理 | momo、nikki、openclash |
+| 代理 | honk（仅 ZWRT-ALL 启用）、momo、nikki、openclash |
 | 存储/下载 | diskman（sbwml 版）、openlist2、qbittorrent、quickfile、mosdns |
 | sirpdboy 系列 | netspeedtest、netwizard、timecontrol（partexp 仅 TEST 配置用） |
 | LianXia233 系列 | airpi3000m-fancontrol、chfs、fm350、h5000m-netmode、mt5700、mt5700m、netmonitor、qmodem-generic |
@@ -174,6 +188,7 @@ CONFIG_PACKAGE_luci-app-tailscale=y
 | QCA-ALL | IPQ60XX-WIFI-YES、IPQ60XX-WIFI-NO、IPQ807X-WIFI-YES、IPQ807X-WIFI-NO | `VIKINGYFY/immortalwrt` 分支 `owrt` |
 | LIBWRT-ALL | LIBWRT-IPQ60XX-WIFI-YES、LIBWRT-IPQ60XX-WIFI-NO、LIBWRT-IPQ807X-WIFI-YES、LIBWRT-IPQ807X-WIFI-NO | `LiBwrt/LibWrt` 分支 `25.12-nss` |
 | PONWRT-ALL | PONWRT-AN7581、PONWRT-AN7583 | `zhoufla/ponwrt` 分支 `master` |
+| ZWRT-ALL | ZWRT-ZX279133 | `fxfall/ZWRT` 分支 `master` |
 
 LIBWRT-ALL 与 QCA-ALL 的插件集完全相同（共用 `GENERAL.txt`），差异只在平台层：
 
@@ -200,8 +215,8 @@ Tag 一并删除；由于现在每周只编译一次，保留上一版可避免�
 
 | 参数 | 值 |
 |---|---|
-| 登录地址 | `192.168.1.1`（PONWRT-ALL 为 `192.168.2.1`） |
-| 主机名 / WiFi 名 | `OWRT`（PONWRT-ALL 为 `ponwrt` / `PONWRT`） |
+| 登录地址 | `192.168.1.1`（PONWRT-ALL 为 `192.168.2.1`，ZWRT-ALL 为 `192.168.1.1`） |
+| 主机名 / WiFi 名 | `OWRT`（PONWRT-ALL 为 `ponwrt` / `PONWRT`，ZWRT-ALL 为 `ZWRT`） |
 | WiFi 密码 | `12345678` |
 | 主题 | aurora |
-| 编译产物 | QCA 平台每设备独立 rootfs（`TARGET_PER_DEVICE_ROOTFS`）且不生成 initramfs（`GENERAL.txt`）；PONWRT 平台按源码默认（生成 initramfs，未启用每设备独立 rootfs） |
+| 编译产物 | QCA 平台每设备独立 rootfs（`TARGET_PER_DEVICE_ROOTFS`）且不生成 initramfs（`GENERAL.txt`）；PONWRT / ZWRT 平台按源码默认（生成 initramfs，未启用每设备独立 rootfs） |

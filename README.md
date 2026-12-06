@@ -5,6 +5,7 @@
 - **IPQ60XX / IPQ807X**（[QCA-ALL](.github/workflows/QCA-ALL.yml)）：[VIKINGYFY/immortalwrt](https://github.com/VIKINGYFY/immortalwrt) `owrt` 分支
 - **IPQ60XX / IPQ807X（NSS）**（[LIBWRT-ALL](.github/workflows/LIBWRT-ALL.yml)）：[LiBwrt/LibWrt](https://github.com/LiBwrt/LibWrt) `25.12-nss` 分支，高通 NSS 硬件加速（ECM + nss-drv）
 - **AIROHA**（[PONWRT-ALL](.github/workflows/PONWRT-ALL.yml)）：[zhoufla/ponwrt](https://github.com/zhoufla/ponwrt) `master`，Release 页展示的「源码/分支/提交」即实际编译所用源码
+- **ZTE ZX279133**（[ZWRT-ALL](.github/workflows/ZWRT-ALL.yml)）：[fxfall/ZWRT](https://github.com/fxfall/ZWRT) `master`（Linux 7.3，NPU flowtable + BTTL SEC 硬件加速 + 内核 BTF）
 
 其余平台（IPQ53XX、IPQ95XX、MediaTek、Rockchip、X86）已停止定期编译；对应 `Config/*.txt` 保留，可通过 [WRT-TEST](.github/workflows/WRT-TEST.yml) 手动校验配置。
 
@@ -18,6 +19,7 @@
 | | IPQ807X | 同 QCA-ALL（NSS 加速版） |
 | PONWRT-ALL | Airoha AN7581 | [ponwrt](https://github.com/zhoufla/ponwrt) 源码：AN7581 全系机型（10G PON + 2.5G LAN + NPU 硬件加速） |
 | | Airoha AN7583 | Nokia XG-040G-MF（含 UBI 与非 UBI 版本） |
+| ZWRT-ALL | ZTE ZX279133 | STAR SG350H（10G PON 光猫，`star_sg350h`） |
 
 > IPQ60XX 固件文件名按 profile 命名：`jdcloud_re-ss-01-*`（亚瑟）、`jdcloud_re-cs-02-*`（雅典娜）、`jdcloud_re-cs-07-*`（太乙）。
 > 太乙（RE-CS-07）无无线硬件，仅在 WIFI-NO 版本中产出（与上游配置一致）；AX6000 百里（MT7986A 平台）不在编译范围。
@@ -66,5 +68,5 @@ IPQ60XX / IPQ807X 每种机型发布两个版本：
 | `DTS` | WIFI-NO 用的 DTS 覆写片段（`ipq6018-nowifi.dtsi`），由 `Scripts/Settings.sh` 在构建时拷入源码树并追加到设备 dts |
 | `CustomPackages` | 源码树缺失时自动补入的本地软件包（当前为空，预留） |
 | `Files` | 构建时注入固件的额外文件（仅 qualcommax）：PCDN IPv6 放行规则与 hotplug，`etc/sysctl.d/99-pcdn-conntrack-qca.conf`（UDP 连接跟踪 30/60） |
-| `Config` | 各平台 .config 配置（每周仅编译 IPQ60XX/IPQ807X 与 PONWRT，其余保留供 WRT-TEST 手动校验） |
+| `Config` | 各平台 .config 配置（每周仅编译 IPQ60XX/IPQ807X、PONWRT 与 ZWRT，其余保留供 WRT-TEST 手动校验） |
 | `docs` | 插件清单等文档 |
