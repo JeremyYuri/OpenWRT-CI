@@ -17,7 +17,7 @@
 - `QCA-ALL` 的 `IPQ60XX-*`（`VIKINGYFY/immortalwrt` `owrt`）通过 `WRT_EXTRA_CONFIG: IPQ60XX-HONK` 覆盖为 `honk` + 内核内置 BTF，并由 `Scripts/Settings.sh` 将 JDCloud `KERNEL_SIZE` 扩至 `12288k`（12M）；刷机前设备需具备 12M GPT 分区表。
 - LibWrt 没有 `fullconenat-sonic`，全锥 NAT 改用其自带的 firewall4 fullcone 补丁（`kmod-nft-fullcone` + `defaults.fullcone`），不要尝试把 VIKINGYFY 的包塞进 LibWrt。
 - AIROHA 平台固件统一由 PONWRT-ALL 用 zhoufla/ponwrt 源码发布，不采用上游 VIKINGYFY 源码的 AIROHA 构建（`AIROHA-ALL.yml`），避免同源重复编译。
-- 默认主题保持 aurora + aurora-config，不跟随上游换 vantage；`Settings.sh` 中主题配套应用行保留（aurora 无对应包时 defconfig 自动忽略）。
+- 默认主题使用上游同款 vantage：`luci-theme-vantage` + `luci-app-vantage`（网络仪表盘）；`Settings.sh` 的主题配套应用行保留（`luci-app-vantage-config` 不存在，defconfig 自动忽略），ZWRT 保留 `luci-theme-bootstrap` 兜底。
 - Release 页「源码/分支/提交」必须展示实际 clone 编译的源码（WRT-CORE 从真实 clone 取值，勿改回硬编码）。
 - `Auto-Clean` 保留最近 1 个 Release（`releases_keep_latest: 1`），构建失败时仍有上一版可用；`Cache-Clean` 为每月 1 日（UTC 20:00）清理缓存，不要改回每周，否则每次周构建都会是冷编译。
 - 停编平台的 `Config/*.txt` 保留，供 WRT-TEST 手动校验，不删除。

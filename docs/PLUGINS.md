@@ -13,7 +13,7 @@
 | 1 | `Config/GENERAL.txt`（QCA / LIBWRT 平台）/ `Config/GENERAL-PONWRT.txt`（PONWRT 平台）/ `Config/GENERAL-ZWRT.txt`（ZWRT 平台） | 通用插件，由 `WRT_GENERAL_FILE` 指定，追加到对应非 TEST 配置之后（`WRT-CORE.yml` 的 Custom Settings 步骤） |
 | 2 | `Config/平台.txt` | 各平台/机型专属（设备列表、WiFi 驱动、平台硬件支持） |
 | 2.5 | `Config/LIBWRT.txt` / `Config/IPQ60XX-HONK.txt` | 平台专属追加片段（`WRT_EXTRA_CONFIG`）：`LIBWRT-*` 为 NSS 档位/全锥 NAT；`IPQ60XX-*` 为 `12M` 内核 + 内置 BTF + `honk` 代理 |
-| 3 | `Scripts/Settings.sh` | 强制追加 `luci`、简体中文语言包、`luci-theme-aurora`、`luci-app-aurora-config` |
+| 3 | `Scripts/Settings.sh` | 强制追加 `luci`、简体中文语言包、`luci-theme-vantage`、`luci-app-vantage`（网络仪表盘） |
 
 > **关键点**：`Scripts/Packages.sh` 中的 `UPDATE_PACKAGE` 只是把第三方仓库克隆到 `./package`，
 > **不等于编译进固件**。OpenWrt 只编译被 `CONFIG_PACKAGE_xxx=y` 选中的包及其依赖。
@@ -71,7 +71,7 @@
 
 | 插件 | 作用 |
 |---|---|
-| `luci-theme-aurora` + `luci-app-aurora-config` | 默认主题及配置器（由 `Settings.sh` 按 `WRT_THEME: aurora` 强制启用） |
+| `luci-theme-vantage` + `luci-app-vantage` | 默认主题及网络仪表盘（由 `Settings.sh` 按 `WRT_THEME: vantage` 强制启用） |
 | `luci` + `LUCI_LANG_zh_Hans` | LuCI 本体与简体中文语言包 |
 
 ### 明确关闭的插件
@@ -103,7 +103,7 @@
 |---|---|
 | 代理 | `honk` + `luci-app-honk`（由 `Scripts/Packages.sh` 从 `kenzok8/openwrt-honk` 拉取）；开启内核 `DEBUG_INFO_BTF` / `BPF_EVENTS` / `XDP_SOCKETS` / `DWARVES`（关闭 `DEBUG_INFO_REDUCED`）供 honk eBPF 使用 |
 | 插件 | `luci-app-autoreboot`、`luci-app-cpufreq`、`luci-app-ddns-go`、`luci-app-mini-diskmanager`、`luci-app-natmapt` + Telegram 通知、`luci-app-package-manager`、`luci-app-uhttpd`、`luci-app-zerotier`、`luci-app-zte-iptv`、`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-proto-wireguard` |
-| 主题 | 仅保留默认 `luci-theme-bootstrap` 与 `luci-theme-aurora`（含 `luci-app-aurora-config`），显式关闭 `design`、`aerowrt`、`argon` |
+| 主题 | 默认 `luci-theme-vantage`（含 `luci-app-vantage` 仪表盘），保留 `luci-theme-bootstrap` 兜底，显式关闭 `design`、`aerowrt`、`argon` |
 | 关闭 | `luci-app-prism`、`luci-app-flowproxy`、`dae`、`luci-app-attendedsysupgrade`、`luci-app-wol`、`luci-app-vlmcsd`、`luci-app-msd_lite`、`msd_lite` |
 | 参数 | `CCACHE=y`、`DEVEL=y`、`TARGET_ROOTFS_INITRAMFS=y`、`TARGET_ROOTFS_INITRAMFS_SEPARATE=y`（同时产出 `squashfs-sysupgrade.bin` 与 `initramfs.itb`） |
 
@@ -154,7 +154,7 @@
 
 | 分类 | 插件 |
 |---|---|
-| 主题 | argon、fluent、footstrap、kucat、kucat-config、shadcn、vantage（上游新默认主题，本项目沿用 aurora，故仅克隆备用） |
+| 主题 | argon、aurora、aurora-config、fluent、footstrap、kucat、kucat-config、shadcn（vantage 已作为默认主题启用） |
 | 代理 | honk（ZWRT-ALL 与 QCA-ALL IPQ60XX 启用）、momo、nikki、openclash |
 | 存储/下载 | diskman（sbwml 版）、openlist2、qbittorrent、quickfile、mosdns |
 | sirpdboy 系列 | netspeedtest、netwizard、timecontrol（partexp 仅 TEST 配置用） |
@@ -219,5 +219,5 @@ Tag 一并删除；由于现在每周只编译一次，保留上一版可避免�
 | 登录地址 | `192.168.1.1`（PONWRT-ALL 为 `192.168.2.1`，ZWRT-ALL 为 `192.168.1.1`） |
 | 主机名 / WiFi 名 | `OWRT`（PONWRT-ALL 为 `ponwrt` / `PONWRT`，ZWRT-ALL 为 `ZWRT`） |
 | WiFi 密码 | `12345678` |
-| 主题 | aurora |
+| 主题 | vantage |
 | 编译产物 | QCA 平台每设备独立 rootfs（`TARGET_PER_DEVICE_ROOTFS`）且不生成 initramfs（`GENERAL.txt`）；PONWRT / ZWRT 平台按源码默认（生成 initramfs，未启用每设备独立 rootfs） |

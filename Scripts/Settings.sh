@@ -28,7 +28,7 @@ sed -i "s/hostname='.*'/hostname='$WRT_NAME'/g" $CFG_FILE
 echo "CONFIG_PACKAGE_luci=y" >> ./.config
 echo "CONFIG_LUCI_LANG_zh_Hans=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
-#主题配套应用（vantage 等有 luci-app-*，aurora 无此包时 defconfig 自动忽略）
+#主题配套应用（vantage 有 luci-app-vantage 仪表盘；luci-app-vantage-config 不存在时 defconfig 自动忽略）
 echo "CONFIG_PACKAGE_luci-app-$WRT_THEME=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-app-$WRT_THEME-config=y" >> ./.config
 
