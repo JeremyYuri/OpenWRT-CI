@@ -13,7 +13,7 @@
 
 | 工作流 | 平台 | 机型 |
 |---|---|---|
-| QCA-ALL | IPQ60XX | 京东云无线宝 RE-SS-01（亚瑟 AX1800 Pro）、RE-CS-02（雅典娜 AX6600）、RE-CS-07（太乙，仅 WIFI-NO） |
+| QCA-ALL | IPQ60XX | 京东云无线宝 RE-SS-01（亚瑟 AX1800 Pro）、RE-CS-02（雅典娜 AX6600）、RE-CS-07（太乙，仅 WIFI-NO）— **12M 内核 + 内置 BTF + `honk` 代理，需配合 12M GPT 分区表与支持 U-Boot** |
 | | IPQ807X | 阿里云 AP8220 |
 | LIBWRT-ALL | IPQ60XX | 同 QCA-ALL（NSS 加速版） |
 | | IPQ807X | 同 QCA-ALL（NSS 加速版） |

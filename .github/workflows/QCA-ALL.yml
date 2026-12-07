@@ -67,3 +67,5 @@ jobs:
       WRT_PACKAGE: ${{inputs.PACKAGE}}
       #仅输出配置文件
       WRT_TEST: ${{inputs.TEST || false}}
+      #IPQ60XX 专属追加片段（12M 内核 + 内置 BTF + honk 代理；IPQ807X 保持 GENERAL.txt）
+      WRT_EXTRA_CONFIG: ${{ startsWith(matrix.CONFIG, 'IPQ60XX') && 'IPQ60XX-HONK' || '' }}

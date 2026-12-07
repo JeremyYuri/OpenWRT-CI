@@ -1,0 +1,20 @@
+#IPQ60XX（VIKINGYFY/immortalwrt owrt 分支）专属追加配置：12M 内核 + 内置 BTF + honk 代理
+#由 WRT-CORE 的 WRT_EXTRA_CONFIG 在「机型配置 + GENERAL.txt」之后追加，仅 IPQ60XX-* 配置使用
+
+#代理插件切换为 honk + luci-app-honk（不再使用 homeproxy / sing-box）
+CONFIG_PACKAGE_luci-app-homeproxy=n
+CONFIG_PACKAGE_honk=y
+CONFIG_PACKAGE_luci-app-honk=y
+
+#内核内置 BTF 与 eBPF 支持（honk CO-RE 运行必需，配合 12M 内核分区使用）
+CONFIG_KERNEL_DEBUG_INFO=y
+# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set
+CONFIG_KERNEL_DEBUG_INFO_BTF=y
+CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y
+CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y
+CONFIG_KERNEL_BPF_EVENTS=y
+CONFIG_KERNEL_XDP_SOCKETS=y
+CONFIG_DWARVES=y
+CONFIG_PACKAGE_kmod-sched-core=y
+CONFIG_PACKAGE_kmod-sched-bpf=y
+CONFIG_PACKAGE_kmod-xdp-sockets-diag=y

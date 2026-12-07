@@ -12,7 +12,7 @@
 |---|---|---|
 | 1 | `Config/GENERAL.txt`（QCA / LIBWRT 平台）/ `Config/GENERAL-PONWRT.txt`（PONWRT 平台）/ `Config/GENERAL-ZWRT.txt`（ZWRT 平台） | 通用插件，由 `WRT_GENERAL_FILE` 指定，追加到对应非 TEST 配置之后（`WRT-CORE.yml` 的 Custom Settings 步骤） |
 | 2 | `Config/平台.txt` | 各平台/机型专属（设备列表、WiFi 驱动、平台硬件支持） |
-| 2.5 | `Config/LIBWRT.txt` | LIBWRT-* 配置专属追加片段（`WRT_EXTRA_CONFIG`）：NSS 内存档位/加速模块、全锥 NAT |
+| 2.5 | `Config/LIBWRT.txt` / `Config/IPQ60XX-HONK.txt` | 平台专属追加片段（`WRT_EXTRA_CONFIG`）：`LIBWRT-*` 为 NSS 档位/全锥 NAT；`IPQ60XX-*` 为 `12M` 内核 + 内置 BTF + `honk` 代理 |
 | 3 | `Scripts/Settings.sh` | 强制追加 `luci`、简体中文语言包、`luci-theme-aurora`、`luci-app-aurora-config` |
 
 > **关键点**：`Scripts/Packages.sh` 中的 `UPDATE_PACKAGE` 只是把第三方仓库克隆到 `./package`，
@@ -26,6 +26,7 @@
 - 其余配置 → `Config/<配置名>.txt` + 通用配置合并；通用配置由 `WRT_GENERAL_FILE` 指定：
   - QCA 等配置（默认）→ `Config/GENERAL.txt`
   - `LIBWRT-*` 配置 → `Config/GENERAL.txt` + `Config/LIBWRT.txt`（`WRT_EXTRA_CONFIG` 追加，仅平台差异）
+  - `IPQ60XX-*` 配置 → `Config/GENERAL.txt` + `Config/IPQ60XX-HONK.txt`（`WRT_EXTRA_CONFIG` 覆盖：关闭 `homeproxy`，改用 `honk` + 内置 BTF，且 `Settings.sh` 将 JDCloud `KERNEL_SIZE` 扩至 `12288k`）
   - `PONWRT-*` 配置（`PONWRT-ALL.yml` 显式指定，`WRT-TEST.yml` 按前缀自动派生）→ `Config/GENERAL-PONWRT.txt`
   - `ZWRT-*` 配置（`ZWRT-ALL.yml` 显式指定，`WRT-TEST.yml` 按前缀自动派生）→ `Config/GENERAL-ZWRT.txt`
 
@@ -154,7 +155,7 @@
 | 分类 | 插件 |
 |---|---|
 | 主题 | argon、fluent、footstrap、kucat、kucat-config、shadcn、vantage（上游新默认主题，本项目沿用 aurora，故仅克隆备用） |
-| 代理 | honk（仅 ZWRT-ALL 启用）、momo、nikki、openclash |
+| 代理 | honk（ZWRT-ALL 与 QCA-ALL IPQ60XX 启用）、momo、nikki、openclash |
 | 存储/下载 | diskman（sbwml 版）、openlist2、qbittorrent、quickfile、mosdns |
 | sirpdboy 系列 | netspeedtest、netwizard、timecontrol（partexp 仅 TEST 配置用） |
 | LianXia233 系列 | airpi3000m-fancontrol、chfs、fm350、h5000m-netmode、mt5700、mt5700m、netmonitor、qmodem-generic |

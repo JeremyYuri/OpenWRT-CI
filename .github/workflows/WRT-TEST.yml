@@ -92,5 +92,5 @@ jobs:
       WRT_TEST: ${{inputs.TEST || false}}
       #通用插件配置（PONWRT 机型自动使用 ponwrt 专用文件，其余用 GENERAL.txt）
       WRT_GENERAL_FILE: ${{ startsWith(inputs.CONFIG, 'PONWRT') && 'GENERAL-PONWRT' || startsWith(inputs.CONFIG, 'ZWRT') && 'GENERAL-ZWRT' || 'GENERAL' }}
-      #平台专属追加片段（LIBWRT 配置追加 NSS 档位 / 全锥 NAT）
-      WRT_EXTRA_CONFIG: ${{ startsWith(inputs.CONFIG, 'LIBWRT') && 'LIBWRT' || '' }}
+      #平台专属追加片段（LIBWRT 追加 NSS/全锥 NAT，IPQ60XX 追加 12M 内核/BTF/honk）
+      WRT_EXTRA_CONFIG: ${{ startsWith(inputs.CONFIG, 'LIBWRT') && 'LIBWRT' || startsWith(inputs.CONFIG, 'IPQ60XX') && 'IPQ60XX-HONK' || '' }}
