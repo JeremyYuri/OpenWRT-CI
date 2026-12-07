@@ -26,7 +26,7 @@
 - 其余配置 → `Config/<配置名>.txt` + 通用配置合并；通用配置由 `WRT_GENERAL_FILE` 指定：
   - QCA 等配置（默认）→ `Config/GENERAL.txt`
   - `LIBWRT-*` 配置 → `Config/GENERAL.txt` + `Config/LIBWRT.txt`（`WRT_EXTRA_CONFIG` 追加，仅平台差异）
-  - `IPQ60XX-*` 配置 → `Config/GENERAL.txt` + `Config/IPQ60XX-HONK.txt`（`WRT_EXTRA_CONFIG` 覆盖：关闭 `homeproxy`，改用 `honk` + 内置 BTF，且 `Settings.sh` 将 JDCloud `KERNEL_SIZE` 扩至 `12288k`）
+  - `IPQ60XX-*` 配置 → `Config/GENERAL.txt` + `Config/IPQ60XX-HONK.txt`（`WRT_EXTRA_CONFIG` 覆盖：关闭 `homeproxy`，改用 `honk` + 内置 BTF，并附带 `microsocks` + `luci-app-microsocks` + `stunnel` 供轻量 SOCKS5 over TLS 入站；`Settings.sh` 将 JDCloud `KERNEL_SIZE` 扩至 `12288k`）
   - `PONWRT-*` 配置（`PONWRT-ALL.yml` 显式指定，`WRT-TEST.yml` 按前缀自动派生）→ `Config/GENERAL-PONWRT.txt`
   - `ZWRT-*` 配置（`ZWRT-ALL.yml` 显式指定，`WRT-TEST.yml` 按前缀自动派生）→ `Config/GENERAL-ZWRT.txt`
 
@@ -38,7 +38,7 @@
 
 | 插件 | 作用 |
 |---|---|
-| `luci-app-homeproxy` | 基于 sing-box 的透明代理客户端（`IPQ807X` / `LIBWRT` 默认，来自 VIKINGYFY/packages 修改版；`QCA-ALL` 的 `IPQ60XX-*` 由 `IPQ60XX-HONK.txt` 切换为 `honk`） |
+| `luci-app-homeproxy` | 基于 sing-box 的透明代理客户端（`IPQ807X` / `LIBWRT` 默认，来自 VIKINGYFY/packages 修改版；`QCA-ALL` 的 `IPQ60XX-*` 由 `IPQ60XX-HONK.txt` 切换为 `honk` 并附加 `microsocks` + `luci-app-microsocks` + `stunnel`） |
 | `luci-app-natmapt` | 内网穿透/端口映射，解决无公网 IP 下的全锥形 NAT（源码取自 zhoufla 的 muink 分支） |
 | `natmapt-notify-script-telegram` | natmapt 端口更新后的 Telegram 电报提醒脚本，装到 `/etc/natmap/notify/Telegram`，在 LuCI「natmap → Notify Scripts」中选择使用 |
 | `luci-app-ddns-go` | 动态域名解析，支持阿里、腾讯、Cloudflare 等服务商（sirpdboy 封装 ddns-go） |
