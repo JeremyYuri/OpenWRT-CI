@@ -13,7 +13,7 @@
 
 | 工作流 | 平台 | 机型 |
 |---|---|---|
-| QCA-ALL | IPQ60XX | 京东云无线宝 RE-SS-01（亚瑟 AX1800 Pro）、RE-CS-02（雅典娜 AX6600）、RE-CS-07（太乙，仅 WIFI-NO） |
+| QCA-ALL | IPQ60XX | 京东云无线宝 RE-SS-01（亚瑟 AX1800 Pro）、RE-CS-02（雅典娜 AX6600）、RE-CS-07（太乙，仅 WIFI-NO）— **12M 内核 + 内置 BTF + `honk` 代理，需配合 12M GPT 分区表与支持 U-Boot** |
 | | IPQ807X | 阿里云 AP8220 |
 | LIBWRT-ALL | IPQ60XX | 同 QCA-ALL（NSS 加速版） |
 | | IPQ807X | 同 QCA-ALL（NSS 加速版） |
@@ -47,15 +47,15 @@ IPQ60XX / IPQ807X 每种机型发布两个版本：
 
 | 分类 | 插件 |
 |---|---|
-| 代理 | `luci-app-nikki`（mihomo-meta 内核，全平台唯一默认代理入口） |
+| 代理 | `luci-app-homeproxy`（sing-box 内核，IPQ807X / LIBWRT 默认）；`honk` + `luci-app-honk`（QCA IPQ60XX 与 ZWRT）；`luci-app-nikki`（PONWRT） |
 | 内网穿透 | `luci-app-natmapt`（zhoufla fork）+ `natmapt-notify-script-telegram`（端口变更 Telegram 通知）+ `stuntman-client` |
 | 网络 | `luci-app-ddns-go`、`luci-app-upnp`、`luci-app-zerotier`、`luci-proto-wireguard` |
-| 存储 / 共享 | `luci-app-samba4`、`luci-app-mini-diskmanager`、`luci-app-msd_lite`（IPTV 组播转单播）、`automount` |
+| 存储 / 共享 | `luci-app-mini-diskmanager`、`luci-app-msd_lite`（IPTV 组播转单播）、`automount` |
 | 设备维护 | `luci-app-wolultra`、`luci-app-autoreboot`、`luci-app-uhttpd` |
 | 界面 | `luci-theme-vantage` + `luci-app-vantage`（网络仪表盘）、简体中文语言包 |
 
 - 内核侧包含 nftables 全功能集、FullCone NAT、WireGuard/tun、USB 网卡与存储、NVMe / SATA、btrfs 等，按功能分类的明细见 [docs/PLUGINS.md](docs/PLUGINS.md)。
-- 明确不编译：`vlmcsd`、`wol`（被 wolultra 取代）、`attendedsysupgrade`。
+- 明确不编译：`vlmcsd`、`wol`（被 wolultra 取代）、`attendedsysupgrade`、`samba4`（含 `kmod-fs-ksmbd`）。
 - 部分插件（openclash、mosdns、qbittorrent、多主题等）仅克隆备用、默认不编译，可手动编译时启用，或通过手动触发工作流的 **PACKAGE** 参数临时追加。
 
 # 目录说明
