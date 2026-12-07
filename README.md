@@ -13,7 +13,7 @@
 
 | 工作流 | 平台 | 机型 |
 |---|---|---|
-| QCA-ALL | IPQ60XX | 京东云无线宝 RE-SS-01（亚瑟 AX1800 Pro）、RE-CS-02（雅典娜 AX6600）、RE-CS-07（太乙，仅 WIFI-NO）— **12M 内核 + 内置 BTF + `honk` 代理，需配合 12M GPT 分区表与支持 U-Boot** |
+| QCA-ALL | IPQ60XX | 京东云无线宝 RE-SS-01（亚瑟 AX1800 Pro）、RE-CS-02（雅典娜 AX6600）、RE-CS-07（太乙，仅 WIFI-NO） |
 | | IPQ807X | 阿里云 AP8220 |
 | LIBWRT-ALL | IPQ60XX | 同 QCA-ALL（NSS 加速版） |
 | | IPQ807X | 同 QCA-ALL（NSS 加速版） |
@@ -47,7 +47,7 @@ IPQ60XX / IPQ807X 每种机型发布两个版本：
 
 | 分类 | 插件 |
 |---|---|
-| 代理 | `luci-app-homeproxy`（sing-box 内核，唯一代理入口，已移除 passwall） |
+| 代理 | `luci-app-nikki`（mihomo-meta 内核，全平台唯一默认代理入口） |
 | 内网穿透 | `luci-app-natmapt`（zhoufla fork）+ `natmapt-notify-script-telegram`（端口变更 Telegram 通知）+ `stuntman-client` |
 | 网络 | `luci-app-ddns-go`、`luci-app-upnp`、`luci-app-zerotier`、`luci-proto-wireguard` |
 | 存储 / 共享 | `luci-app-samba4`、`luci-app-mini-diskmanager`、`luci-app-msd_lite`（IPTV 组播转单播）、`automount` |

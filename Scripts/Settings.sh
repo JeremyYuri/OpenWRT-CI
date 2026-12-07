@@ -43,12 +43,6 @@ if [ -n "$WRT_PACKAGE" ]; then
 	echo -e "$WRT_PACKAGE" >> ./.config
 fi
 
-#IPQ60XX 12M 内核路线（仅 QCA-ALL 的 IPQ60XX-* 配置，配合 12M GPT 分区表与内置 BTF）
-if [[ "${WRT_CONFIG^^}" == IPQ60XX-* && -f ./target/linux/qualcommax/image/ipq60xx.mk ]]; then
-	sed -i '/^define Device\/jdcloud_re-\(ss-01\|cs-02\|cs-07\)/,/^endef/ s/KERNEL_SIZE := 6144k/KERNEL_SIZE := 12288k/' ./target/linux/qualcommax/image/ipq60xx.mk
-	echo "ipq60xx jdcloud KERNEL_SIZE set to 12288k!"
-fi
-
 #高通平台调整
 #WIFI-NO 时缩小 Q6（WiFi 子系统）保留内存。两条策略：
 #  1) 源码树自带 ipq6018/ipq8074-nowifi.dtsi（VIKINGYFY 分支）→ 改设备 dts 的 include，与改动前行为一致

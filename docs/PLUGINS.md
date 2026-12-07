@@ -12,7 +12,7 @@
 |---|---|---|
 | 1 | `Config/GENERAL.txt`（QCA / LIBWRT 平台）/ `Config/GENERAL-PONWRT.txt`（PONWRT 平台）/ `Config/GENERAL-ZWRT.txt`（ZWRT 平台） | 通用插件，由 `WRT_GENERAL_FILE` 指定，追加到对应非 TEST 配置之后（`WRT-CORE.yml` 的 Custom Settings 步骤） |
 | 2 | `Config/平台.txt` | 各平台/机型专属（设备列表、WiFi 驱动、平台硬件支持） |
-| 2.5 | `Config/LIBWRT.txt` / `Config/IPQ60XX-HONK.txt` | 平台专属追加片段（`WRT_EXTRA_CONFIG`）：`LIBWRT-*` 为 NSS 档位/全锥 NAT；`IPQ60XX-*` 为 `12M` 内核 + 内置 BTF + `honk` 代理 |
+| 2.5 | `Config/LIBWRT.txt` | 平台专属追加片段（`WRT_EXTRA_CONFIG`）：仅 `LIBWRT-*` 使用，负责 NSS 档位/全锥 NAT（`Config/IPQ60XX-HONK.txt` 保留但默认不再启用） |
 | 3 | `Scripts/Settings.sh` | 强制追加 `luci`、简体中文语言包、`luci-theme-vantage`、`luci-app-vantage`（网络仪表盘） |
 
 > **关键点**：`Scripts/Packages.sh` 中的 `UPDATE_PACKAGE` 只是把第三方仓库克隆到 `./package`，
@@ -26,7 +26,7 @@
 - 其余配置 → `Config/<配置名>.txt` + 通用配置合并；通用配置由 `WRT_GENERAL_FILE` 指定：
   - QCA 等配置（默认）→ `Config/GENERAL.txt`
   - `LIBWRT-*` 配置 → `Config/GENERAL.txt` + `Config/LIBWRT.txt`（`WRT_EXTRA_CONFIG` 追加，仅平台差异）
-  - `IPQ60XX-*` 配置 → `Config/GENERAL.txt` + `Config/IPQ60XX-HONK.txt`（`WRT_EXTRA_CONFIG` 覆盖：关闭 `homeproxy`，改用 `honk` + 内置 BTF，且 `Settings.sh` 将 JDCloud `KERNEL_SIZE` 扩至 `12288k`）
+  - `QCA-*` 配置 → `Config/GENERAL.txt`
   - `PONWRT-*` 配置（`PONWRT-ALL.yml` 显式指定，`WRT-TEST.yml` 按前缀自动派生）→ `Config/GENERAL-PONWRT.txt`
   - `ZWRT-*` 配置（`ZWRT-ALL.yml` 显式指定，`WRT-TEST.yml` 按前缀自动派生）→ `Config/GENERAL-ZWRT.txt`
 
@@ -38,7 +38,7 @@
 
 | 插件 | 作用 |
 |---|---|
-| `luci-app-homeproxy` | 基于 sing-box 的透明代理客户端，**唯一代理入口**（来自 VIKINGYFY/packages 修改版） |
+| `luci-app-nikki` + `nikki` + `mihomo-meta` | 基于 Mihomo 的透明代理客户端，**全平台唯一默认代理入口**（来自 `nikkinikki-org/OpenWrt-nikki`） |
 | `luci-app-natmapt` | 内网穿透/端口映射，解决无公网 IP 下的全锥形 NAT（源码取自 zhoufla 的 muink 分支） |
 | `natmapt-notify-script-telegram` | natmapt 端口更新后的 Telegram 电报提醒脚本，装到 `/etc/natmap/notify/Telegram`，在 LuCI「natmap → Notify Scripts」中选择使用 |
 | `luci-app-ddns-go` | 动态域名解析，支持阿里、腾讯、Cloudflare 等服务商（sirpdboy 封装 ddns-go） |
@@ -88,7 +88,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 代理 | `luci-app-homeproxy`（同 QCA，sing-box 内核） |
+| 代理 | `luci-app-nikki` + `nikki` + `mihomo-meta`（全平台统一） |
 | 插件 | `luci-app-natmapt` + Telegram 通知、`luci-app-ddns-go`、`luci-app-autoreboot`、`luci-app-mini-diskmanager`、`luci-app-msd_lite`、`luci-app-samba4`、`luci-app-uhttpd`、`luci-app-zerotier`、`luci-app-iptv`、`luci-app-cpufreq`、`luci-app-pon`（pon_userspace feed）、`luci-proto-wireguard` |
 | 组件 | `autocore`、`automount`、`curl`、`wireguard-tools`、`stuntman-client`（natmapt STUN）、`kmod-nf-tproxy`/`kmod-nft-tproxy`（透明代理）、`kmod-nf-conntrack-bridge`（AN7583 已无 profile 默认提供） |
 | 关闭 | `luci-app-vlmcsd`、`luci-app-wol`、`luci-app-attendedsysupgrade`（与 QCA 相同），另禁用 `kmod-input-gpio-keys-polled`（避免与默认 `kmod-gpio-button-hotplug` 重复注册 `gpio-keys-polled`） |
@@ -101,7 +101,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 代理 | `honk` + `luci-app-honk`（由 `Scripts/Packages.sh` 从 `kenzok8/openwrt-honk` 拉取）；开启内核 `DEBUG_INFO_BTF` / `BPF_EVENTS` / `XDP_SOCKETS` / `DWARVES`（关闭 `DEBUG_INFO_REDUCED`）供 honk eBPF 使用 |
+| 代理 | `luci-app-nikki` + `nikki` + `mihomo-meta`（全平台统一，无需内核 BTF） |
 | 插件 | `luci-app-autoreboot`、`luci-app-cpufreq`、`luci-app-ddns-go`、`luci-app-mini-diskmanager`、`luci-app-natmapt` + Telegram 通知、`luci-app-package-manager`、`luci-app-uhttpd`、`luci-app-zerotier`、`luci-app-zte-iptv`、`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-proto-wireguard` |
 | 主题 | 默认 `luci-theme-vantage`（含 `luci-app-vantage` 仪表盘），保留 `luci-theme-bootstrap` 兜底，显式关闭 `design`、`aerowrt`、`argon` |
 | 关闭 | `luci-app-prism`、`luci-app-flowproxy`、`dae`、`luci-app-attendedsysupgrade`、`luci-app-wol`、`luci-app-vlmcsd`、`luci-app-msd_lite`、`msd_lite` |
@@ -114,7 +114,7 @@
 | 配置 | 差异内容 | 说明 |
 |---|---|---|
 | `PONWRT-AN7581` / `PONWRT-AN7583` | 仅 `CONFIG_TARGET_airoha(_an7581/_an7583)` + `TARGET_MULTI_PROFILE` + `TARGET_ALL_PROFILES` | 一次构建子平台全部机型；TF-A/U-Boot/NPU 固件由 profile 默认值自动选择 |
-| `ZWRT-ZX279133` | 仅 `CONFIG_TARGET_zte` + `CONFIG_TARGET_zte_zx279133` + `star_sg350h` | 单机型构建 STAR SG350H（保留 initramfs，启用内核 BTF 供 honk 使用） |
+| `ZWRT-ZX279133` | 仅 `CONFIG_TARGET_zte` + `CONFIG_TARGET_zte_zx279133` + `star_sg350h` | 单机型构建 STAR SG350H（保留 initramfs） |
 | `IPQ60XX-WIFI-NO` | 显式关闭 `kmod-ath`、`kmod-ath11k(-ahb/-pci)` 及 ath11k 固件 | 无 WiFi 编译；`Settings.sh` 会将 DTS 替换为 `ipq6018-nowifi.dtsi`，释放 Q6 内存 |
 | `IPQ807X-WIFI-NO` | 同上（另有 `ath10k-firmware-qca9887`） | 同上，DTS 替换为 `ipq8074-nowifi.dtsi` |
 | `IPQ60XX-WIFI-YES` / `IPQ807X-WIFI-YES` | 无额外包 | WiFi 驱动由平台默认配置提供 |
@@ -155,7 +155,7 @@
 | 分类 | 插件 |
 |---|---|
 | 主题 | argon、aurora、aurora-config、fluent、footstrap、kucat、kucat-config、shadcn（vantage 已作为默认主题启用） |
-| 代理 | honk（ZWRT-ALL 与 QCA-ALL IPQ60XX 启用）、momo、nikki、openclash |
+| 代理 | homeproxy、honk、momo、openclash（nikki 已作为全平台默认代理启用） |
 | 存储/下载 | diskman（sbwml 版）、openlist2、qbittorrent、quickfile、mosdns |
 | sirpdboy 系列 | netspeedtest、netwizard、timecontrol（partexp 仅 TEST 配置用） |
 | LianXia233 系列 | airpi3000m-fancontrol、chfs、fm350、h5000m-netmode、mt5700、mt5700m、netmonitor、qmodem-generic |

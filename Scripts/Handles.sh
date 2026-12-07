@@ -55,3 +55,11 @@ FIX "mini-diskmanager" "$PACKAGE_PATH/luci-app-mini-diskmanager" sed -i "s/servi
 #修改natmapt菜单位置
 FIX "natmapt" "$PACKAGE_PATH/luci-app-natmapt" sed -i "s/network/services/g" \
 	"$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app-natmap.json"
+
+#预置 nikki 的 GeoIP/GeoSite 软链到 v2ray-geodata，避免冷启动直连 GitHub 拉取超时
+NIKKI_MAKEFILE="$PACKAGE_PATH/OpenWrt-nikki/nikki/Makefile"
+if [ -f "$NIKKI_MAKEFILE" ] && ! grep -q 'GeoIP.dat' "$NIKKI_MAKEFILE"; then
+	FIX "nikki-geodata" "$NIKKI_MAKEFILE" sh -c '
+		awk '"'"'{ print } /\$\(INSTALL_DIR\) \$\(1\)\/etc\/nikki\/run\/providers\/proxy/ { print "\t$(LN) /usr/share/v2ray/geoip.dat $(1)/etc/nikki/run/GeoIP.dat"; print "\t$(LN) /usr/share/v2ray/geosite.dat $(1)/etc/nikki/run/GeoSite.dat" }'"'"' "$1" > "$1.tmp" && mv "$1.tmp" "$1"
+	' _ "$NIKKI_MAKEFILE"
+fi
