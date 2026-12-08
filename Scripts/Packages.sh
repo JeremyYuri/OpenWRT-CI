@@ -128,7 +128,13 @@ UPDATE_PACKAGE "openlist2" "sbwml/luci-app-openlist2" "main"
 UPDATE_PACKAGE "qbittorrent" "sbwml/luci-app-qbittorrent" "master" "" "qt6base qt6tools rblibtorrent"
 UPDATE_PACKAGE "quickfile" "sbwml/luci-app-quickfile" "main"
 
-UPDATE_PACKAGE "ddns-go" "sirpdboy/luci-app-ddns-go" "main"
+# luci-app-lumen：替代 ddns-go 的纯 C DDNS/证书/代理网关。
+# ZWRT 源码树自带（package/fxfall/luci-app-lumen），此时跳过拉取避免重复包定义
+if [ ! -d ./package/luci-app-lumen ] && [ ! -d ./package/fxfall/luci-app-lumen ]; then
+UPDATE_PACKAGE "luci-app-lumen" "fxfall/ZWRT" "master" "pkg"
+else
+echo "luci-app-lumen: provided by source tree, skipped"
+fi
 UPDATE_PACKAGE "netspeedtest" "sirpdboy/netspeedtest" "main" "" "homebox ookla-speedtest"
 UPDATE_PACKAGE "netwizard" "sirpdboy/luci-app-netwizard" "main"
 UPDATE_PACKAGE "partexp" "sirpdboy/luci-app-partexp" "main"
