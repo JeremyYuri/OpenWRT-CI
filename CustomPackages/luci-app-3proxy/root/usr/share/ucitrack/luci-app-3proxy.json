@@ -1,0 +1,4 @@
+{
+	"config": "luci-3proxy",
+	"init": "luci-3proxy"
+}

@@ -1,0 +1,15 @@
+
+config 3proxy 'config'
+	option enabled '0'
+	list nserver '223.5.5.5'
+	list nserver '119.29.29.29'
+
+config service
+	option enabled '0'
+	option type 'http'
+	option listen_addr ''
+	option listen_port '3128'
+	option dest_addr ''
+	option dest_port ''
+	option singlepacket '0'
+	option firewall '0'
