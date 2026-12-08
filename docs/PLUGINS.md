@@ -26,7 +26,7 @@
 - 其余配置 → `Config/<配置名>.txt` + 通用配置合并；通用配置由 `WRT_GENERAL_FILE` 指定：
   - QCA 等配置（默认）→ `Config/GENERAL.txt`
   - `LIBWRT-*` 配置 → `Config/GENERAL.txt` + `Config/LIBWRT.txt`（`WRT_EXTRA_CONFIG` 追加，仅平台差异）
-  - `IPQ60XX-*` 配置 → `Config/GENERAL.txt` + `Config/IPQ60XX-HONK.txt`（`WRT_EXTRA_CONFIG` 覆盖：关闭 `homeproxy`，改用 `honk` + 内置 BTF，并附带 `3proxy` + `stunnel` 供内网 HTTP / 外网 SOCKS5 over TLS 入站；`Settings.sh` 将 JDCloud `KERNEL_SIZE` 扩至 `12288k`）
+  - `IPQ60XX-*` 配置 → `Config/GENERAL.txt` + `Config/IPQ60XX-HONK.txt`（`WRT_EXTRA_CONFIG` 覆盖：关闭 `homeproxy`，改用 `honk` + 内置 BTF，并附带 `3proxy` + `stunnel` + `luci-app-3proxy` 供内网 HTTP / 外网 SOCKS5 over TLS 入站；`Settings.sh` 将 JDCloud `KERNEL_SIZE` 扩至 `12288k`）
   - `PONWRT-*` 配置（`PONWRT-ALL.yml` 显式指定，`WRT-TEST.yml` 按前缀自动派生）→ `Config/GENERAL-PONWRT.txt`
   - `ZWRT-*` 配置（`ZWRT-ALL.yml` 显式指定，`WRT-TEST.yml` 按前缀自动派生）→ `Config/GENERAL-ZWRT.txt`
 
@@ -39,6 +39,7 @@
 | 插件 | 作用 |
 |---|---|
 | `luci-app-homeproxy` | 基于 sing-box 的透明代理客户端（`IPQ807X` / `LIBWRT` 默认，来自 VIKINGYFY/packages 修改版；`QCA-ALL` 的 `IPQ60XX-*` 由 `IPQ60XX-HONK.txt` 切换为 `honk` 并附加 `3proxy` + `stunnel`） |
+| `luci-app-3proxy` | 3proxy 的可视化配置界面（HTTP 代理、SOCKS5、DNS 代理 `dnspr`、TCP/UDP 端口映射 `tcppm`/`udppm`，支持 CL 用户认证与全局 IP 白名单；随 `CustomPackages/` 携带，仅 `IPQ60XX-HONK` 启用，源码树已有同名包时自动跳过） |
 | `luci-app-natmapt` | 内网穿透/端口映射，解决无公网 IP 下的全锥形 NAT（源码取自 zhoufla 的 muink 分支） |
 | `natmapt-notify-script-telegram` | natmapt 端口更新后的 Telegram 电报提醒脚本，装到 `/etc/natmap/notify/Telegram`，在 LuCI「natmap → Notify Scripts」中选择使用 |
 | `luci-app-lumen` | 纯 C 轻量边缘网关（源自 fxfall/ZWRT）：DDNS（22 家服务商 + Callback，如阿里、腾讯、Cloudflare）、RFC 8555 ACME v2 SSL 证书自动续期、OpenSSL SNI/HTTP/HTTPS/WebSocket 反向代理（IP/CIDR 黑白名单）、LAN IPv4 → 公网 IPv6 端口中继（epoll + splice 零拷贝 TCP 与有状态 UDP）、fw4 nftables DNAT/DNAT66（保持 flowtable 卸载） |
