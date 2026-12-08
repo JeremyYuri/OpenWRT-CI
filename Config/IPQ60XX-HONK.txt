@@ -6,6 +6,10 @@ CONFIG_PACKAGE_luci-app-homeproxy=n
 CONFIG_PACKAGE_honk=y
 CONFIG_PACKAGE_luci-app-honk=y
 
+#轻量 HTTP/SOCKS5 入站 + TLS 隧道（补充 honk 无服务端入站：3proxy 提供内网 HTTP + 独立 DNS，stunnel 套 TLS 供外网 NATMap）
+CONFIG_PACKAGE_3proxy=y
+CONFIG_PACKAGE_stunnel=y
+
 #内核内置 BTF 与 eBPF 支持（honk CO-RE 运行必需，配合 12M 内核分区使用）
 CONFIG_KERNEL_DEBUG_INFO=y
 # CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set
