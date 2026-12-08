@@ -7,10 +7,10 @@
 # 3proxy config semantics used here:
 #  - nserver/nscache: upstream DNS for name resolution and dnspr
 #  - "users user:CL:pass" + "auth strong" + "allow <user>": user auth
-#    for proxy/socks services
 #  - ACL rules apply to services launched AFTER them; "flush" resets
-#    the ACL so port mappers and dnspr (which cannot do username auth)
-#    get their own IP-only ruleset before the authed services.
+#    the ACL. Blocks: port mappers (IP-only), dnspr (IP-only),
+#    auth=auto|user proxy/socks (user auth when users exist), and a
+#    final IP-only block for auth=none proxy/socks services.
 
 START=99
 USE_PROCD=1
@@ -44,7 +44,7 @@ append_allow_ip() {
 
 gen_portmap() {
 	local cfg="$1"
-	local enabled type listen_addr listen_port dest_addr dest_port singlepacket firewall listen_opt
+	local enabled type listen_addr listen_port dest_addr dest_port singlepacket firewall listen_opt extra
 	config_get_bool enabled "$cfg" enabled 0
 	[ "$enabled" -eq 1 ] || return 0
 	config_get type "$cfg" type
@@ -54,6 +54,8 @@ gen_portmap() {
 	config_get dest_port "$cfg" dest_port
 	config_get_bool singlepacket "$cfg" singlepacket 0
 	config_get_bool firewall "$cfg" firewall 0
+	config_get extra "$cfg" extra_args
+	extra=$(printf '%s' "$extra" | tr -d '\r\n')
 
 	[ "$type" = "tcp" ] || [ "$type" = "udp" ] || return 0
 	[ -n "$listen_port" ] && [ -n "$dest_addr" ] && [ -n "$dest_port" ] || return 0
@@ -67,10 +69,10 @@ gen_portmap() {
 	config_list_foreach "config" allow_ip append_allow_ip
 
 	if [ "$type" = "tcp" ]; then
-		echo "tcppm $listen_opt $listen_port $dest_addr $dest_port" >> "$CONF"
+		echo "tcppm $extra $listen_opt $listen_port $dest_addr $dest_port" >> "$CONF"
 		fw_ports="$fw_ports $listen_port@tcp"
 	else
-		echo "udppm $listen_opt $listen_port $dest_addr $dest_port" >> "$CONF"
+		echo "udppm $extra $listen_opt $listen_port $dest_addr $dest_port" >> "$CONF"
 		fw_ports="$fw_ports $listen_port@udp"
 	fi
 	HAVE_SERVICE=1
@@ -78,29 +80,52 @@ gen_portmap() {
 
 gen_dns() {
 	local cfg="$1"
-	local enabled type listen_addr listen_port listen_opt port_opt
+	local enabled type listen_addr listen_port listen_opt port_opt extra
 	config_get_bool enabled "$cfg" enabled 0
 	[ "$enabled" -eq 1 ] || return 0
 	config_get type "$cfg" type
 	[ "$type" = "dns" ] || return 0
 	config_get listen_addr "$cfg" listen_addr
 	config_get listen_port "$cfg" listen_port
+	config_get extra "$cfg" extra_args
+	extra=$(printf '%s' "$extra" | tr -d '\r\n')
 
 	listen_opt=""
 	[ -n "$listen_addr" ] && listen_opt="-i$listen_addr"
-	echo "dnspr $listen_opt -p${listen_port:-53}" >> "$CONF"
+	echo "dnspr $listen_opt -p${listen_port:-53} $extra" >> "$CONF"
 	fw_ports="$fw_ports ${listen_port:-53}@udp"
 	HAVE_SERVICE=1
 }
 
 gen_proxy() {
 	local cfg="$1"
-	local enabled type listen_addr listen_port listen_opt port_opt
+	local resolved="$2"
+	local enabled type auth_mode listen_addr listen_port listen_opt port_opt extra
 	config_get_bool enabled "$cfg" enabled 0
 	[ "$enabled" -eq 1 ] || return 0
 	config_get type "$cfg" type
+	config_get auth_mode "$cfg" auth "auto"
 	config_get listen_addr "$cfg" listen_addr
 	config_get listen_port "$cfg" listen_port
+	config_get extra "$cfg" extra_args
+	extra=$(printf '%s' "$extra" | tr -d '\r\n')
+
+	# Only run services matching the resolved auth block:
+	#  - user:   services with auth "user" or "auto" (users exist)
+	#  - none:   services with auth "none" only (users exist elsewhere)
+	#  - iponly: no users at all -> every http/socks service
+	case "$resolved" in
+		user)
+			[ "$auth_mode" = "user" ] || [ "$auth_mode" = "auto" ] || return 0
+			;;
+		none)
+			[ "$auth_mode" = "none" ] || return 0
+			;;
+		iponly)
+			[ "$auth_mode" = "none" ] || [ "$auth_mode" = "auto" ] || return 0
+			;;
+		*) return 0 ;;
+	esac
 
 	case "$type" in
 		http|socks) ;;
@@ -113,12 +138,12 @@ gen_proxy() {
 	case "$type" in
 		http)
 			port_opt="-p${listen_port:-3128}"
-			echo "proxy $listen_opt $port_opt" >> "$CONF"
+			echo "proxy $listen_opt $port_opt $extra" >> "$CONF"
 			fw_ports="$fw_ports ${listen_port:-3128}@tcp"
 			;;
 		socks)
 			port_opt="-p${listen_port:-1080}"
-			echo "socks $listen_opt $port_opt" >> "$CONF"
+			echo "socks $listen_opt $port_opt $extra" >> "$CONF"
 			fw_ports="$fw_ports ${listen_port:-1080}@tcp"
 			;;
 	esac
@@ -140,7 +165,11 @@ start_service() {
 	fw_ports=""
 
 	echo "nscache 65536" > "$CONF"
+	echo "nscache6 65536" >> "$CONF"
 	config_list_foreach "config" nserver append_nserver
+	local maxconn
+	config_get maxconn "config" maxconn
+	[ -n "$maxconn" ] && echo "maxconn $maxconn" >> "$CONF"
 
 	# Port mappers first: they cannot authenticate users, so they get
 	# a fresh IP-only ACL (flush + auth iponly).
@@ -153,7 +182,12 @@ start_service() {
 	config_list_foreach "config" allow_ip append_allow_ip
 	config_foreach gen_dns service
 
-	# Authed services (proxy/socks) after a flush of the pmap ACL.
+	# proxy/socks services. The auth block is resolved per service:
+	#  - with users configured: auth=auto|user services run under
+	#    "users/auth strong/allow <user>"; auth=none services get their
+	#    own IP-only block below.
+	#  - without users: every http/socks service runs under the IP-only
+	#    allowlist.
 	echo "flush" >> "$CONF"
 	USERS=""
 	USER_NAMES=""
@@ -165,12 +199,21 @@ start_service() {
 		for u in $(echo "$USER_NAMES" | tr ',' ' '); do
 			echo "allow $u" >> "$CONF"
 		done
+		config_foreach gen_proxy service user
 	else
-		echo "auth none" >> "$CONF"
+		echo "auth iponly" >> "$CONF"
 		config_list_foreach "config" allow_ip append_allow_ip
+		config_foreach gen_proxy service iponly
 	fi
 
-	config_foreach gen_proxy service
+	# auth=none services keep working under the IP allowlist even when
+	# users are configured elsewhere.
+	if [ -n "$USERS" ]; then
+		echo "flush" >> "$CONF"
+		echo "auth iponly" >> "$CONF"
+		config_list_foreach "config" allow_ip append_allow_ip
+		config_foreach gen_proxy service none
+	fi
 
 	if [ "$HAVE_SERVICE" -eq 0 ]; then
 		logger -p daemon.info -t "$NAME" "no enabled service, not starting."

@@ -26,9 +26,14 @@ return view.extend({
 		o.placeholder = '223.5.5.5';
 
 		o = s.option(form.DynamicList, 'allow_ip', _('来源 IP 白名单'),
-			_('CIDR 列表（如 192.168.10.0/24）。配置了认证用户时：用户规则用于代理类服务，白名单用于端口映射类服务；未配置用户时白名单对全部服务生效。留空则不限制来源（端口映射仍默认不放行外网）。'));
+			_('CIDR 列表（如 192.168.10.0/24）。认证方式为「仅 IP 白名单」的服务及端口映射 / DNS 代理使用此列表；配置了认证用户且服务为用户认证时此列表不生效。'));
 		o.datatype = 'cidr';
 		o.placeholder = '192.168.10.0/24';
+
+		o = s.option(form.Value, 'maxconn', _('最大连接数'),
+			_('单个服务的最大并发连接数，留空使用 3proxy 默认值。'));
+		o.datatype = 'and(uinteger,min(1))';
+		o.placeholder = '512';
 
 		/*
 		 * Auth users
@@ -82,6 +87,16 @@ return view.extend({
 		o.default = 'http';
 		o.rmempty = false;
 
+		o = s.option(form.ListValue, 'auth', _('认证方式'),
+			_('自动：配置了认证用户时要求用户名密码，否则按来源 IP 白名单放行。'));
+		o.value('auto', _('自动'));
+		o.value('user', _('用户认证'));
+		o.value('none', _('仅 IP 白名单'));
+		o.default = 'auto';
+		o.depends('type', 'http');
+		o.depends('type', 'socks');
+		o.rmempty = false;
+
 		o = s.option(form.Value, 'listen_addr', _('监听地址'),
 			_('留空监听所有接口。'));
 		o.datatype = 'ipaddr';
@@ -115,6 +130,15 @@ return view.extend({
 		o = s.option(form.Flag, 'firewall', _('放行外网'),
 			_('在防火墙中放行来自 WAN 的访问（默认仅内网可达）。'));
 		o.editable = true;
+
+		o = s.option(form.Value, 'extra_args', _('附加启动参数'),
+			_('追加到该服务命令行的 3proxy 参数，如 -46（双栈出站优先 IPv6）、-n -a。多个参数用空格分隔。'));
+		o.placeholder = '-46';
+		o.validate = function(section_id, value) {
+			if (/[\r\n#;'"`]/.test(value || ''))
+				return _('参数不能包含换行、引号、分号或 # 等特殊字符');
+			return true;
+		};
 
 		return m.render();
 	}
