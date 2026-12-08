@@ -49,7 +49,7 @@ IPQ60XX / IPQ807X 每种机型发布两个版本：
 |---|---|
 | 代理 | `luci-app-homeproxy`（sing-box 内核，IPQ807X / LIBWRT 默认）；`honk` + `luci-app-honk`（QCA IPQ60XX 与 ZWRT）；`luci-app-nikki`（PONWRT） |
 | 内网穿透 | `luci-app-natmapt`（zhoufla fork）+ `natmapt-notify-script-telegram`（端口变更 Telegram 通知）+ `stuntman-client` |
-| 网络 | `luci-app-ddns-go`、`luci-app-upnp`、`luci-app-zerotier`、`luci-proto-wireguard` |
+| 网络 | `luci-app-lumen`（DDNS/证书/反代/端口中继）、`luci-app-upnp`、`luci-app-zerotier`、`luci-proto-wireguard` |
 | 存储 / 共享 | `luci-app-mini-diskmanager`、`luci-app-msd_lite`（IPTV 组播转单播）、`automount` |
 | 设备维护 | `luci-app-wolultra`、`luci-app-autoreboot`、`luci-app-uhttpd` |
 | 界面 | `luci-theme-vantage` + `luci-app-vantage`（网络仪表盘）、简体中文语言包 |

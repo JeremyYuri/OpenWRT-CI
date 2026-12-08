@@ -41,7 +41,7 @@
 | `luci-app-homeproxy` | 基于 sing-box 的透明代理客户端（`IPQ807X` / `LIBWRT` 默认，来自 VIKINGYFY/packages 修改版；`QCA-ALL` 的 `IPQ60XX-*` 由 `IPQ60XX-HONK.txt` 切换为 `honk` 并附加 `3proxy` + `stunnel`） |
 | `luci-app-natmapt` | 内网穿透/端口映射，解决无公网 IP 下的全锥形 NAT（源码取自 zhoufla 的 muink 分支） |
 | `natmapt-notify-script-telegram` | natmapt 端口更新后的 Telegram 电报提醒脚本，装到 `/etc/natmap/notify/Telegram`，在 LuCI「natmap → Notify Scripts」中选择使用 |
-| `luci-app-ddns-go` | 动态域名解析，支持阿里、腾讯、Cloudflare 等服务商（sirpdboy 封装 ddns-go） |
+| `luci-app-lumen` | 纯 C 轻量边缘网关（源自 fxfall/ZWRT）：DDNS（22 家服务商 + Callback，如阿里、腾讯、Cloudflare）、RFC 8555 ACME v2 SSL 证书自动续期、OpenSSL SNI/HTTP/HTTPS/WebSocket 反向代理（IP/CIDR 黑白名单）、LAN IPv4 → 公网 IPv6 端口中继（epoll + splice 零拷贝 TCP 与有状态 UDP）、fw4 nftables DNAT/DNAT66（保持 flowtable 卸载） |
 | `luci-app-upnp` | UPnP IGD 自动端口映射，方便 BT 下载、游戏联机 |
 | `luci-app-zerotier` | ZeroTier 虚拟局域网（异地组网） |
 | `luci-proto-wireguard` | WireGuard 协议在 LuCI 网络配置中的支持（配合 `kmod-wireguard`） |
@@ -89,7 +89,7 @@
 | 项 | 内容 |
 |---|---|
 | 代理 | `luci-app-nikki` + `nikki` + `mihomo-meta` + `v2ray-geoip`/`v2ray-geosite`（`Handles.sh` 预置 GeoIP/GeoSite 软链） |
-| 插件 | `luci-app-natmapt` + Telegram 通知、`luci-app-ddns-go`、`luci-app-autoreboot`、`luci-app-mini-diskmanager`、`luci-app-msd_lite`、`luci-app-uhttpd`、`luci-app-zerotier`、`luci-app-iptv`、`luci-app-cpufreq`、`luci-app-pon`（pon_userspace feed）、`luci-proto-wireguard` |
+| 插件 | `luci-app-natmapt` + Telegram 通知、`luci-app-lumen`、`luci-app-autoreboot`、`luci-app-mini-diskmanager`、`luci-app-msd_lite`、`luci-app-uhttpd`、`luci-app-zerotier`、`luci-app-iptv`、`luci-app-cpufreq`、`luci-app-pon`（pon_userspace feed）、`luci-proto-wireguard` |
 | 组件 | `autocore`、`automount`、`curl`、`wireguard-tools`、`stuntman-client`（natmapt STUN）、`kmod-nf-tproxy`/`kmod-nft-tproxy`（透明代理）、`kmod-nf-conntrack-bridge`（AN7583 已无 profile 默认提供） |
 | 关闭 | `luci-app-vlmcsd`、`luci-app-wol`、`luci-app-attendedsysupgrade`、`luci-app-samba4`（与 QCA 相同），另禁用 `kmod-input-gpio-keys-polled`（避免与默认 `kmod-gpio-button-hotplug` 重复注册 `gpio-keys-polled`） |
 | 参数 | `CONFIG_FEED_pon_drivers/pon_userspace=y`（pon feed 必须开启，与 QCA 的 `=n` 相反）、`CONFIG_TARGET_ROOTFS_INITRAMFS=y`、`CCACHE`/`DEVEL` |
@@ -102,7 +102,7 @@
 | 项 | 内容 |
 |---|---|
 | 代理 | `honk` + `luci-app-honk`（由 `Scripts/Packages.sh` 从 `kenzok8/openwrt-honk` 拉取）；开启内核 `DEBUG_INFO_BTF` / `BPF_EVENTS` / `XDP_SOCKETS` / `DWARVES`（关闭 `DEBUG_INFO_REDUCED`）供 honk eBPF 使用 |
-| 插件 | `luci-app-autoreboot`、`luci-app-cpufreq`、`luci-app-ddns-go`、`luci-app-mini-diskmanager`、`luci-app-natmapt` + Telegram 通知、`luci-app-package-manager`、`luci-app-uhttpd`、`luci-app-zerotier`、`luci-app-zte-iptv`、`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-proto-wireguard` |
+| 插件 | `luci-app-autoreboot`、`luci-app-cpufreq`、`luci-app-lumen`（源码树自带）、`luci-app-mini-diskmanager`、`luci-app-natmapt` + Telegram 通知、`luci-app-package-manager`、`luci-app-uhttpd`、`luci-app-zerotier`、`luci-app-zte-iptv`、`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-proto-wireguard` |
 | 主题 | 默认 `luci-theme-vantage`（含 `luci-app-vantage` 仪表盘），保留 `luci-theme-bootstrap` 兜底，显式关闭 `design`、`aerowrt`、`argon` |
 | 关闭 | `luci-app-prism`、`luci-app-flowproxy`、`dae`、`luci-app-attendedsysupgrade`、`luci-app-wol`、`luci-app-vlmcsd`、`luci-app-msd_lite`、`msd_lite`、`luci-app-samba4`、`kmod-fs-ksmbd` |
 | 参数 | `CCACHE=y`、`DEVEL=y`、`TARGET_ROOTFS_INITRAMFS=y`、`TARGET_ROOTFS_INITRAMFS_SEPARATE=y`（同时产出 `squashfs-sysupgrade.bin` 与 `initramfs.itb`） |
