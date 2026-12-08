@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-3proxy
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 PKG_LICENSE:=MIT
 PKG_MAINTAINER:=zhoufla
 
@@ -25,8 +25,8 @@ endef
 
 define Package/luci-app-3proxy/description
   Simple LuCI frontend for 3proxy: HTTP proxy, SOCKS5 proxy, DNS proxy
-  (dnspr) and TCP/UDP port mapping. Generates /var/run/luci-3proxy.cfg from
-  UCI and runs the combined 3proxy binary under procd.
+  (dnspr) and TCP/UDP port mapping. Generates /var/run/3proxy.cfg from
+  /etc/config/luci-3proxy and runs the combined 3proxy binary under procd.
 endef
 
 define Package/luci-app-3proxy/conffiles
@@ -47,9 +47,6 @@ define Package/luci-app-3proxy/install
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./root/etc/init.d/luci-3proxy $(1)/etc/init.d/luci-3proxy
 
-	$(INSTALL_DIR) $(1)/etc/uci-defaults
-	$(INSTALL_BIN) ./root/etc/uci-defaults/99-luci-3proxy-ucitrack $(1)/etc/uci-defaults/99-luci-3proxy-ucitrack
-
 	$(INSTALL_DIR) $(1)/usr/share/ucitrack
 	$(INSTALL_DATA) ./root/usr/share/ucitrack/luci-app-3proxy.json $(1)/usr/share/ucitrack/luci-app-3proxy.json
 
@@ -68,9 +65,6 @@ define Package/luci-app-3proxy/postinst
 [ -n "$${IPKG_INSTROOT}" ] || {
 	rm -f /tmp/luci-indexcache.*
 	rm -rf /tmp/luci-modulecache/
-	if [ -x /etc/uci-defaults/99-luci-3proxy-ucitrack ]; then
-		/etc/uci-defaults/99-luci-3proxy-ucitrack && rm -f /etc/uci-defaults/99-luci-3proxy-ucitrack
-	fi
 	/etc/init.d/rpcd reload >/dev/null 2>&1 || /etc/init.d/rpcd restart >/dev/null 2>&1 || true
 	/etc/init.d/luci-3proxy enable >/dev/null 2>&1 || true
 	/etc/init.d/luci-3proxy restart >/dev/null 2>&1 || /etc/init.d/luci-3proxy start >/dev/null 2>&1 || true
@@ -91,7 +85,7 @@ endef
 define Package/luci-app-3proxy/postrm
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
-rm -f /var/run/luci-3proxy.cfg
+rm -f /var/run/3proxy.cfg
 rm -f /tmp/luci-indexcache.*
 rm -rf /tmp/luci-modulecache/
 exit 0

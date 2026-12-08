@@ -26,8 +26,8 @@ return view.extend({
 		o.placeholder = '223.5.5.5';
 
 		o = s.option(form.DynamicList, 'allow_ip', _('来源 IP 白名单'),
-			_('CIDR 列表（如 192.168.10.0/24）。认证方式为「仅 IP 白名单」的服务及端口映射 / DNS 代理使用此列表；配置了认证用户且服务为用户认证时此列表不生效。'));
-		o.datatype = 'cidr';
+			_('支持单 IP 或 CIDR（如 192.168.10.0/24、127.0.0.1）。认证方式为「仅 IP 白名单」的服务及端口映射 / DNS 代理使用此列表；留空则拒绝所有 IP 白名单访问。'));
+		o.datatype = 'ipaddr';
 		o.placeholder = '192.168.10.0/24';
 
 		o = s.option(form.Value, 'maxconn', _('最大连接数'),
@@ -39,7 +39,7 @@ return view.extend({
 		 * Auth users
 		 */
 		s = m.section(form.GridSection, 'user', _('认证用户'),
-			_('配置后，HTTP/SOCKS/DNS 代理类服务均需用户名密码认证（HTTP Basic / SOCKS5 用户名认证）。端口映射类服务不支持用户名认证，仅受来源白名单约束。'));
+			_('供认证方式为「用户认证」或「自动」的 HTTP / SOCKS5 服务使用（HTTP Basic / SOCKS5 用户名认证）。端口映射与 DNS 代理不支持用户名认证，仅受来源 IP 白名单约束；未配置任何用户时，选择「用户认证」的服务不会启动。'));
 		s.addremove = true;
 		s.sortable = true;
 		s.rowcolors = true;
@@ -88,7 +88,7 @@ return view.extend({
 		o.rmempty = false;
 
 		o = s.option(form.ListValue, 'auth', _('认证方式'),
-			_('自动：配置了认证用户时要求用户名密码，否则按来源 IP 白名单放行。'));
+			_('自动：配置了认证用户时要求用户名密码，否则按来源 IP 白名单放行；用户认证：强制用户名密码（无用户时不启动）；仅 IP 白名单：始终按来源 IP 白名单放行。'));
 		o.value('auto', _('自动'));
 		o.value('user', _('用户认证'));
 		o.value('none', _('仅 IP 白名单'));
@@ -106,7 +106,7 @@ return view.extend({
 
 		o = s.option(form.Value, 'listen_port', _('监听端口'),
 			_('HTTP 代理默认 3128，SOCKS5 默认 1080，DNS 默认 53。'));
-		o.datatype = 'port';
+		o.datatype = 'and(port,min(1))';
 		o.rmempty = false;
 		o.placeholder = '3128';
 
@@ -117,7 +117,7 @@ return view.extend({
 		o.rmempty = false;
 
 		o = s.option(form.Value, 'dest_port', _('目标端口'));
-		o.datatype = 'port';
+		o.datatype = 'and(port,min(1))';
 		o.depends('type', 'tcp');
 		o.depends('type', 'udp');
 		o.rmempty = false;
