@@ -48,7 +48,9 @@ return view.extend({
 			return true;
 		};
 
-		o = s.option(form.Password, 'password', _('密码'));
+		o = s.option(form.Value, 'password', _('密码'),
+			_('以 CL（明文）形式写入 3proxy 配置，请勿与其他重要账户共用密码。'));
+		o.password = true;
 		o.rmempty = false;
 		o.validate = function(section_id, value) {
 			if (/[:,\s]/.test(value || ''))
