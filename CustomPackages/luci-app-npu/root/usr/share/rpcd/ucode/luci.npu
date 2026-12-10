@@ -1,0 +1,120 @@
+#!/usr/bin/ucode
+'use strict';
+
+// luci.npu: NPU (ZX279133 NPPT) offload status for luci-app-npu.
+//
+// All counters come from the fnoffload debugfs control file, which is a
+// per-open command/response interface: the command and the answer must share
+// one file description, hence the exec 3<> in the shell one-liner below.
+//
+// The capacity constants mirror drivers/net/ethernet/zte/fnoffload.c:
+//   ZTE_NPPT_FAST_IKEY_DEPTH     4096    multi-entry index pool
+//   ZX279133_FAST_FULL_ZCAM_LIMIT  256    full entries kept in ZCAM
+//   ZTE_NPPT_FAST_STAT_DEPTH     1024    endpoint statistics groups
+//   ZX279133_FAST_AGE_DEPTH     BIT(18)  aging table
+//   ZTE_NPPT_DDR_BYTES / 64      262144  SE hash buckets (reported live)
+//   ZX279133_ZCAM_* (4*5*256)      5120  ZCAM slots, shared with L2 hosts
+
+import { popen, readfile } from 'fs';
+
+const ZCAM_TOTAL = 5120;
+const FULL_ZCAM_LIMIT = 256;
+
+function sh(cmd) {
+	let out = null;
+	const fd = popen(cmd, 'r');
+
+	if (fd != null) {
+		out = fd.read('all');
+		fd.close();
+	}
+
+	return (type(out) == 'string') ? out : null;
+}
+
+function kv(text) {
+	let res = {};
+
+	if (type(text) != 'string')
+		return res;
+
+	let tokens = split(trim(text), /[ \t\r\n]+/);
+	for (let tok in tokens) {
+		let at = index(tok, '=');
+		if (at > 0)
+			res[substr(tok, 0, at)] = substr(tok, at + 1);
+	}
+
+	return res;
+}
+
+function num(v, dflt) {
+	let n = int(v);
+
+	return (n != null && n >= 0) ? n : (dflt ?? 0);
+}
+
+function pair(v) {
+	let parts = split(v ?? '', '/');
+
+	return { used: num(parts[0]), total: num(parts[1]) };
+}
+
+function summary() {
+	return sh('for c in /sys/kernel/debug/zte-fnoffload-*/control; do ' +
+		'[ -w "$c" ] && { exec 3<>"$c"; printf summary >&3; cat <&3; break; }; ' +
+		'done 2>/dev/null');
+}
+
+function status() {
+	let raw = summary();
+	let st = {
+		ok: type(raw) == 'string' && length(trim(raw)) > 0,
+		submitted: 0, tun4in6: 0, retired: 0, refused: 0, uncertain: 0,
+		full_zcam: 0, full_zcam_limit: FULL_ZCAM_LIMIT,
+		ikey: { used: 0, total: 4096 },
+		stat: { used: 0, total: 1024 },
+		age: { used: 0, total: 262144 },
+		ddr: { used: 0, total: 262144 },
+		zcam_used: 0, zcam_total: ZCAM_TOTAL,
+		conntrack: 0, conntrack_max: 0
+	};
+
+	if (st.ok) {
+		let f = kv(raw);
+
+		st.submitted = num(f.submitted);
+		st.tun4in6 = num(f.tun4in6);
+		st.retired = num(f.retired);
+		st.refused = num(f.refused);
+		st.uncertain = num(f.uncertain);
+		st.full_zcam = num(f.full_zcam);
+		st.ikey = pair(f.ikey);
+		st.stat = pair(f.stat);
+		st.age = pair(f.age);
+		st.ddr = pair(f.ddr);
+	}
+
+	/* ZCAM usage includes the L2 host (MAC) table, so it can be non-zero
+	 * even when no flow is offloaded. */
+	let z = sh('cat /sys/kernel/debug/zx279133-flows-* 2>/dev/null');
+	if (type(z) == 'string') {
+		let zf = kv(z);
+		st.zcam_used = num(zf.zcam_used);
+	}
+
+	st.conntrack = num(readfile('/proc/sys/net/netfilter/nf_conntrack_count'));
+	st.conntrack_max = num(readfile('/proc/sys/net/netfilter/nf_conntrack_max'));
+
+	return st;
+}
+
+const methods = {
+	status: {
+		call: function() {
+			return status();
+		}
+	}
+};
+
+return { 'luci.npu': methods };

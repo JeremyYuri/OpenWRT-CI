@@ -121,3 +121,11 @@ CONFIG_PACKAGE_luci-lib-uqr=y
 CONFIG_PACKAGE_luci-lua-runtime=y
 CONFIG_PACKAGE_ucode-mod-lua=y
 CONFIG_PACKAGE_ucode-mod-math=y
+#CPU 跑分（首次启动自动执行一次，结果显示在首页「型号」后）
+CONFIG_PACKAGE_coremark=y
+CONFIG_COREMARK_OPTIMIZE_O3=y
+CONFIG_COREMARK_ENABLE_MULTITHREADING=y
+CONFIG_COREMARK_NUMBER_OF_THREADS=4
+CONFIG_PACKAGE_coremark-firstrun=y
+#NPU 硬件卸载状态页（状态 → NPU 加速）
+CONFIG_PACKAGE_luci-app-npu=y

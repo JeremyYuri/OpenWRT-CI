@@ -1,0 +1,30 @@
+#!/bin/sh
+# 首次启动后台跑一次 CoreMark，把分数写进 /etc/bench.log。
+# LuCI 的 luci.getCPUBench 会读取该文件，拼在首页「型号」后面显示：
+#   Star SG350H (CpuMark : 12345.67 Scores)
+#
+# 执行顺序说明：coremark 包自带的 uci-defaults 名为 xxx-coremark，
+# 本脚本名为 zz-coremark-firstrun，字母序在其后，因此可以安全地
+# 删掉它注册的每日 cron，只保留这一次跑分。
+
+[ -x /bin/coremark ] || exit 0
+
+# 已有有效分数则跳过（sysupgrade 保留配置时不会重复占用 CPU）
+grep -q 'CpuMark' /etc/bench.log 2>/dev/null && exit 0
+
+# 只要首次一次，去掉 coremark 包默认的「每天 4:00 重跑」
+sed -i '/coremark/d' /etc/crontabs/root 2>/dev/null
+crontab /etc/crontabs/root 2>/dev/null
+
+# 后台跑，不阻塞开机；等系统起稳 45 秒，nice 到最低优先级
+(
+	sleep 45
+	nice -n 19 /bin/coremark > /tmp/coremark.log 2>&1
+	if grep -q 'CoreMark 1.0' /tmp/coremark.log; then
+		grep 'CoreMark 1.0' /tmp/coremark.log | cut -d '/' -f 1 \
+			| sed 's/CoreMark 1.0/ (CpuMark/' | tr -d '\n' > /etc/bench.log
+		echo ' Scores)' >> /etc/bench.log
+	fi
+) >/dev/null 2>&1 &
+
+exit 0
