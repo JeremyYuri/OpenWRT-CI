@@ -109,3 +109,20 @@ if [[ "${WRT_TARGET^^}" == *"QUALCOMMAX"* && "$WRT_WIFI" == "WIFI-NO" ]]; then
 		echo "qualcommax nowifi skipped: no nowifi dtsi and no DTS/ overlay, WIFI-NO keeps package stripping only"
 	fi
 fi
+
+#通用 conntrack 超时调优（参考爱快连接设置，对所有编译机型生效）
+#使用 99-zz- 前缀保证晚于各平台自带 11-/12-/99-pcdn-* sysctl 配置生效
+mkdir -p ./files/etc/sysctl.d
+cat <<'SYSCTL_EOF' > ./files/etc/sysctl.d/99-zz-ikuai-conntrack.conf
+# iKuai-style conntrack timeouts (all targets)
+net.netfilter.nf_conntrack_tcp_timeout_syn_sent=5
+net.netfilter.nf_conntrack_tcp_timeout_syn_recv=5
+net.netfilter.nf_conntrack_tcp_timeout_established=1800
+net.netfilter.nf_conntrack_tcp_timeout_fin_wait=10
+net.netfilter.nf_conntrack_tcp_timeout_close_wait=10
+net.netfilter.nf_conntrack_tcp_timeout_last_ack=10
+net.netfilter.nf_conntrack_tcp_timeout_time_wait=10
+net.netfilter.nf_conntrack_tcp_timeout_close=5
+net.netfilter.nf_conntrack_udp_timeout=10
+net.netfilter.nf_conntrack_udp_timeout_stream=60
+SYSCTL_EOF
