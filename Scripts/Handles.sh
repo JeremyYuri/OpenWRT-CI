@@ -59,17 +59,7 @@ if [ -f "$NIKKI_MAKEFILE" ] && ! grep -q 'GeoIP.dat' "$NIKKI_MAKEFILE"; then
 		awk '"'"'{ print } /\$\(INSTALL_DIR\) \$\(1\)\/etc\/nikki\/run\/providers\/proxy/ { print "\t$(LN) /usr/share/v2ray/geoip.dat $(1)/etc/nikki/run/GeoIP.dat"; print "\t$(LN) /usr/share/v2ray/geosite.dat $(1)/etc/nikki/run/GeoSite.dat" }'"'"' "$1" > "$1.tmp" && mv "$1.tmp" "$1"
 	' _ "$NIKKI_MAKEFILE"
 fi
-#修复 ZWRT flow_offload_work_handler 在 FLOW_CLS_DESTROY 后 0 延迟重调度 gc_work 导致的 PCDN 单核空转
 ZTE_PATCH_DIR="./target/linux/zte/patches-7.3"
-ZTE_GC_PATCH="${GITHUB_WORKSPACE:-}/Patches/zte/999-netfilter-flowtable-no-gc-storm.patch"
-if [[ "${WRT_CONFIG^^}" == ZWRT-* ]] && [ -d "$ZTE_PATCH_DIR" ] && [ -f "$ZTE_GC_PATCH" ]; then
-	if grep -q 'if (kick_gc && !nf_flowtable_closing(flowtable))' "$ZTE_PATCH_DIR"/317-netfilter-flowtable-sqm-learn.patch 2>/dev/null; then
-		FIX "zte-flowtable-no-gc-storm" "$ZTE_PATCH_DIR" cp -f "$ZTE_GC_PATCH" "$ZTE_PATCH_DIR/"
-	else
-		rm -f "$ZTE_PATCH_DIR/999-netfilter-flowtable-no-gc-storm.patch"
-		echo "zte-flowtable-no-gc-storm: upstream already fixed, skipped!"
-	fi
-fi
 
 #在 fnoffload DIAG_SUMMARY 中直接输出 O(1) 位图统计的 zcam=%u/%u，避免 LuCI 轮询时全表遍历 zx279133-flows-*
 ZTE_ZCAM_PATCH="${GITHUB_WORKSPACE:-}/Patches/zte/998-net-zx279133-diag-summary-zcam.patch"
