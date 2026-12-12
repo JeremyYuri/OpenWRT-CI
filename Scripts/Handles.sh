@@ -70,3 +70,14 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]] && [ -d "$ZTE_PATCH_DIR" ] && [ -f "$ZTE_GC
 		echo "zte-flowtable-no-gc-storm: upstream already fixed, skipped!"
 	fi
 fi
+
+#在 fnoffload DIAG_SUMMARY 中直接输出 O(1) 位图统计的 zcam=%u/%u，避免 LuCI 轮询时全表遍历 zx279133-flows-*
+ZTE_ZCAM_PATCH="${GITHUB_WORKSPACE:-}/Patches/zte/998-net-zx279133-diag-summary-zcam.patch"
+if [[ "${WRT_CONFIG^^}" == ZWRT-* ]] && [ -d "$ZTE_PATCH_DIR" ] && [ -f "$ZTE_ZCAM_PATCH" ]; then
+	if ! grep -q 'full_zcam=%u zcam=%u/%u' "$ZTE_PATCH_DIR"/320-net-zx279133-npu-interfaces.patch 2>/dev/null; then
+		FIX "zte-diag-summary-zcam" "$ZTE_PATCH_DIR" cp -f "$ZTE_ZCAM_PATCH" "$ZTE_PATCH_DIR/"
+	else
+		rm -f "$ZTE_PATCH_DIR/998-net-zx279133-diag-summary-zcam.patch"
+		echo "zte-diag-summary-zcam: upstream already fixed, skipped!"
+	fi
+fi

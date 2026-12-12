@@ -3,33 +3,55 @@
 
 // luci.npu: NPU (ZX279133 NPPT) offload status for luci-app-npu.
 //
-// All counters come from the fnoffload debugfs control file, which is a
-// per-open command/response interface: the command and the answer must share
-// one file description, hence the exec 3<> in the shell one-liner below.
+// Reads fnoffload's debugfs control file directly in-process (no shell fork,
+// no full-table dump of zx279133-flows-*).
 //
-// The capacity constants mirror drivers/net/ethernet/zte/fnoffload.c:
-//   ZTE_NPPT_FAST_IKEY_DEPTH     4096    multi-entry index pool
-//   ZX279133_FAST_FULL_ZCAM_LIMIT  256    full entries kept in ZCAM
-//   ZTE_NPPT_FAST_STAT_DEPTH     1024    endpoint statistics groups
-//   ZX279133_FAST_AGE_DEPTH     BIT(18)  aging table
-//   ZTE_NPPT_DDR_BYTES / 64      262144  SE hash buckets (reported live)
-//   ZX279133_ZCAM_* (4*5*256)      5120  ZCAM slots, shared with L2 hosts
+// Capacity constants match drivers/net/ethernet/zte/fnoffload.c:
+//   ZTE_NPPT_FAST_IKEY_DEPTH       4096    multi-entry index pool
+//   ZX279133_FAST_FULL_ZCAM_LIMIT   256    soft threshold before DDR overflow
+//   ZTE_NPPT_FAST_STAT_DEPTH       1024    endpoint statistics groups
+//   ZX279133_FAST_AGE_DEPTH      253952    aging table (reported live)
+//   ZTE_NPPT_DDR_BYTES / 64      262144    SE hash buckets (reported live)
+//   ZX279133_ZCAM_SLOTS (4*5*256)  5120    shared ZCAM slots (multi+full+MAC)
 
-import { popen, readfile } from 'fs';
+import { glob, open, readfile } from 'fs';
 
 const ZCAM_TOTAL = 5120;
-const FULL_ZCAM_LIMIT = 256;
+const FULL_ZCAM_THRESHOLD = 256;
 
-function sh(cmd) {
-	let out = null;
-	const fd = popen(cmd, 'r');
+let ctrl_path = null;
 
-	if (fd != null) {
-		out = fd.read('all');
+function find_ctrl() {
+	let paths = glob('/sys/kernel/debug/zte-fnoffload-*/control');
+
+	return (type(paths) == 'array' && length(paths) > 0) ? paths[0] : null;
+}
+
+function query_summary() {
+	for (let attempt = 0; attempt < 2; attempt++) {
+		if (!ctrl_path)
+			ctrl_path = find_ctrl();
+		if (!ctrl_path)
+			return null;
+
+		let fd = open(ctrl_path, 'r+');
+		if (!fd) {
+			ctrl_path = null;
+			continue;
+		}
+
+		let w = fd.write('summary');
+		fd.flush();
+		let raw = (w != null && w > 0) ? fd.read('all') : null;
 		fd.close();
+
+		if (type(raw) == 'string' && length(trim(raw)) > 0)
+			return raw;
+
+		ctrl_path = null;
 	}
 
-	return (type(out) == 'string') ? out : null;
+	return null;
 }
 
 function kv(text) {
@@ -54,30 +76,37 @@ function num(v, dflt) {
 	return (n != null && n >= 0) ? n : (dflt ?? 0);
 }
 
-function pair(v) {
+function pair(v, dflt_total) {
 	let parts = split(v ?? '', '/');
 
-	return { used: num(parts[0]), total: num(parts[1]) };
-}
-
-function summary() {
-	return sh('for c in /sys/kernel/debug/zte-fnoffload-*/control; do ' +
-		'[ -w "$c" ] && { exec 3<>"$c"; printf summary >&3; cat <&3; break; }; ' +
-		'done 2>/dev/null');
+	return {
+		used: num(parts[0]),
+		total: num(parts[1], dflt_total ?? 0)
+	};
 }
 
 function status() {
-	let raw = summary();
+	let raw = query_summary();
 	let st = {
 		ok: type(raw) == 'string' && length(trim(raw)) > 0,
-		submitted: 0, tun4in6: 0, retired: 0, refused: 0, uncertain: 0,
-		full_zcam: 0, full_zcam_limit: FULL_ZCAM_LIMIT,
+		submitted: 0,
+		tun4in6: 0,
+		retired: 0,
+		refused: 0,
+		uncertain: 0,
+		full_zcam: 0,
+		full_zcam_threshold: FULL_ZCAM_THRESHOLD,
+		full_zcam_fallback: 0,
+		stat_groups: 0,
 		ikey: { used: 0, total: 4096 },
 		stat: { used: 0, total: 1024 },
-		age: { used: 0, total: 262144 },
+		age: { used: 0, total: 253952 },
 		ddr: { used: 0, total: 262144 },
-		zcam_used: 0, zcam_total: ZCAM_TOTAL,
-		conntrack: 0, conntrack_max: 0
+		zcam: { used: 0, total: ZCAM_TOTAL },
+		zcam_exact: false,
+		zcam_hosts: null,
+		conntrack: 0,
+		conntrack_max: 0
 	};
 
 	if (st.ok) {
@@ -89,18 +118,27 @@ function status() {
 		st.refused = num(f.refused);
 		st.uncertain = num(f.uncertain);
 		st.full_zcam = num(f.full_zcam);
-		st.ikey = pair(f.ikey);
-		st.stat = pair(f.stat);
-		st.age = pair(f.age);
-		st.ddr = pair(f.ddr);
-	}
+		st.full_zcam_fallback = (st.full_zcam > FULL_ZCAM_THRESHOLD)
+			? (st.full_zcam - FULL_ZCAM_THRESHOLD) : 0;
+		st.stat_groups = num(f.stat_groups);
 
-	/* ZCAM usage includes the L2 host (MAC) table, so it can be non-zero
-	 * even when no flow is offloaded. */
-	let z = sh('cat /sys/kernel/debug/zx279133-flows-* 2>/dev/null');
-	if (type(z) == 'string') {
-		let zf = kv(z);
-		st.zcam_used = num(zf.zcam_used);
+		st.ikey = pair(f.ikey, 4096);
+		st.stat = pair(f.stat, 1024);
+		st.age = pair(f.age, 253952);
+		st.ddr = pair(f.ddr, 262144);
+
+		let zcam_flows = st.ikey.used + st.full_zcam;
+
+		if (f.zcam) {
+			st.zcam = pair(f.zcam, ZCAM_TOTAL);
+			st.zcam_exact = true;
+			st.zcam_hosts = (st.zcam.used > zcam_flows)
+				? (st.zcam.used - zcam_flows) : 0;
+		} else {
+			st.zcam = { used: zcam_flows, total: ZCAM_TOTAL };
+			st.zcam_exact = false;
+			st.zcam_hosts = null;
+		}
 	}
 
 	st.conntrack = num(readfile('/proc/sys/net/netfilter/nf_conntrack_count'));
