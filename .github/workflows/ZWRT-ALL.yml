@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 zhoufla
 
-#CI项目：ZWRT（ZTE ZX279133 平台，Linux 7.3 + NPU/SEC 硬件加速）
+#CI项目：ZWRT（ZTE ZX279133 平台，fxfall/ZWRT next 分支 / ZWRT Next v3.0，Linux 7.3 + NPU/SEC 硬件加速）
 name: ZWRT-ALL
 
 #CI计划
@@ -36,7 +36,7 @@ jobs:
       matrix:
         CONFIG: [ZWRT-ZX279133]
         SOURCE: [fxfall/ZWRT]
-        BRANCH: [master]
+        BRANCH: [next]
 
     #调用公用编译核心WRT-CORE.yml
     uses: ./.github/workflows/WRT-CORE.yml

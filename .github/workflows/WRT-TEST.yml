@@ -44,7 +44,7 @@ on:
           - fxfall/ZWRT
       BRANCH:
         default: 'owrt'
-        description: '源码分支，zhoufla/ponwrt 与 fxfall/ZWRT 使用 master，LiBwrt/LibWrt 使用 25.12-nss。'
+        description: '源码分支，zhoufla/ponwrt 使用 master，fxfall/ZWRT 使用 next，LiBwrt/LibWrt 使用 25.12-nss。'
         required: true
         type: string
       PACKAGE:

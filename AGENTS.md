@@ -12,7 +12,7 @@
 
 ## 项目决策（勿随上游漂移）
 
-- 每周编译仅保留：QCA-ALL（IPQ60XX、IPQ807X，`VIKINGYFY/immortalwrt` `owrt`）、LIBWRT-ALL（IPQ60XX、IPQ807X，`LiBwrt/LibWrt` `25.12-nss`，NSS 加速版）、PONWRT-ALL（AIROHA AN7581/AN7583，`zhoufla/ponwrt` `master`）与 ZWRT-ALL（ZTE ZX279133，`fxfall/ZWRT` `master`）；其余平台（IPQ53XX、IPQ95XX、MediaTek、Rockchip、X86）不编。
+- 每周编译仅保留：QCA-ALL（IPQ60XX、IPQ807X，`VIKINGYFY/immortalwrt` `owrt`）、LIBWRT-ALL（IPQ60XX、IPQ807X，`LiBwrt/LibWrt` `25.12-nss`，NSS 加速版）、PONWRT-ALL（AIROHA AN7581/AN7583，`zhoufla/ponwrt` `master`）与 ZWRT-ALL（ZTE ZX279133，`fxfall/ZWRT` `next`，即 ZWRT Next v3.0 测试分支，未来取代 `master`）；其余平台（IPQ53XX、IPQ95XX、MediaTek、Rockchip、X86）不编。
 - LIBWRT-ALL 与 QCA-ALL 是**同平台双源码**：插件集共用 `Config/GENERAL.txt`，平台差异只放在 `Config/LIBWRT.txt`（`WRT_EXTRA_CONFIG` 追加），不要复制整份通用配置。
 - `QCA-ALL` 的 `IPQ60XX-*`（`VIKINGYFY/immortalwrt` `owrt`）通过 `WRT_EXTRA_CONFIG: IPQ60XX-HONK` 覆盖为 `honk` + 内核内置 BTF，并由 `Scripts/Settings.sh` 将 JDCloud `KERNEL_SIZE` 扩至 `12288k`（12M）；刷机前设备需具备 12M GPT 分区表。`ZWRT-ALL` 同样使用 `honk` + 内置 BTF；`IPQ807X` / `LIBWRT-ALL` 维持 `homeproxy`，`PONWRT-ALL` 维持 `nikki`。
 - LibWrt 没有 `fullconenat-sonic`，全锥 NAT 改用其自带的 firewall4 fullcone 补丁（`kmod-nft-fullcone` + `defaults.fullcone`），不要尝试把 VIKINGYFY 的包塞进 LibWrt。

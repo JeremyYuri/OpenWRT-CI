@@ -5,7 +5,7 @@
 - **IPQ60XX / IPQ807X**（[QCA-ALL](.github/workflows/QCA-ALL.yml)）：[VIKINGYFY/immortalwrt](https://github.com/VIKINGYFY/immortalwrt) `owrt` 分支
 - **IPQ60XX / IPQ807X（NSS）**（[LIBWRT-ALL](.github/workflows/LIBWRT-ALL.yml)）：[LiBwrt/LibWrt](https://github.com/LiBwrt/LibWrt) `25.12-nss` 分支，高通 NSS 硬件加速（ECM + nss-drv）
 - **AIROHA**（[PONWRT-ALL](.github/workflows/PONWRT-ALL.yml)）：[zhoufla/ponwrt](https://github.com/zhoufla/ponwrt) `master`，Release 页展示的「源码/分支/提交」即实际编译所用源码
-- **ZTE ZX279133**（[ZWRT-ALL](.github/workflows/ZWRT-ALL.yml)）：[fxfall/ZWRT](https://github.com/fxfall/ZWRT) `master`（Linux 7.3，NPU flowtable + BTTL SEC 硬件加速 + 内核 BTF）
+- **ZTE ZX279133**（[ZWRT-ALL](.github/workflows/ZWRT-ALL.yml)）：[fxfall/ZWRT](https://github.com/fxfall/ZWRT) `next`（ZWRT Next v3.0 测试分支，未来将取代 `master`；Linux 7.3，四分区 ZFP 微码 + NPU flowtable + BTTL SEC 硬件加速 + 内核 BTF）
 
 其余平台（IPQ53XX、IPQ95XX、MediaTek、Rockchip、X86）已停止定期编译；对应 `Config/*.txt` 保留，可通过 [WRT-TEST](.github/workflows/WRT-TEST.yml) 手动校验配置。
 
