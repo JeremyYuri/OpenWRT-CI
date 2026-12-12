@@ -126,3 +126,13 @@ net.netfilter.nf_conntrack_tcp_timeout_close=5
 net.netfilter.nf_conntrack_udp_timeout=10
 net.netfilter.nf_conntrack_udp_timeout_stream=60
 SYSCTL_EOF
+
+#ZWRT（ZX279133）PCDN 硬件卸载专项调优（与 99-zz-ikuai-conntrack.conf 零键重叠）
+if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
+	cat <<'ZWRT_SYSCTL_EOF' > ./files/etc/sysctl.d/99-zz-zwrt-pcdn.conf
+# ZWRT (ZX279133) PCDN hardware offload tuning
+# 注意: nf_flowtable_udp_timeout 必须 <= nf_conntrack_udp_timeout_stream (60)
+net.netfilter.nf_conntrack_acct=0
+net.netfilter.nf_flowtable_udp_timeout=30
+ZWRT_SYSCTL_EOF
+fi

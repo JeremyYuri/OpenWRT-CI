@@ -71,3 +71,10 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]] && [ -d "$ZTE_PATCH_DIR" ] && [ -f "$ZTE_ZC
 		echo "zte-diag-summary-zcam: upstream already fixed, skipped!"
 	fi
 fi
+
+#在开启硬件流卸载时移除 flowtable ft 的 counter;，避免 NPU hardware_reads 轮询开销
+ZTE_FW4_PATCH_DIR="./package/network/config/firewall4/patches"
+ZTE_FW4_PATCH="${GITHUB_WORKSPACE:-}/Patches/zte/900-fw4-no-hw-flowtable-counter.patch"
+if [[ "${WRT_CONFIG^^}" == ZWRT-* ]] && [ -d "$ZTE_FW4_PATCH_DIR" ] && [ -f "$ZTE_FW4_PATCH" ]; then
+	FIX "zte-fw4-no-hw-counter" "$ZTE_FW4_PATCH_DIR" cp -f "$ZTE_FW4_PATCH" "$ZTE_FW4_PATCH_DIR/"
+fi
