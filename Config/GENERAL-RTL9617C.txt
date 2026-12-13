@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: MIT
+# RTL9617C 平台通用插件配置（对齐本地验证通过的 rtl9617c-build/Config/RTL9617C-PT1570R10-4GE.txt）
+# 注：单机型单 profile，勿开启 CONFIG_TARGET_MULTI_PROFILE / CONFIG_TARGET_PER_DEVICE_ROOTFS
+
+# --- rootfs / build options ---
+CONFIG_TARGET_ROOTFS_SQUASHFS=y
+CONFIG_TARGET_ROOTFS_INITRAMFS=y
+CONFIG_CCACHE=y
+CONFIG_DEVEL=y
+
+# --- luci base ---
+CONFIG_PACKAGE_luci=y
+CONFIG_LUCI_LANG_zh_Hans=y
+CONFIG_PACKAGE_luci-theme-vantage=y
+CONFIG_PACKAGE_luci-app-vantage=y
+
+# --- feeds ---
+CONFIG_FEED_packages=y
+CONFIG_FEED_luci=y
+CONFIG_FEED_routing=y
+CONFIG_FEED_telephony=y
+CONFIG_FEED_video=y
+CONFIG_FEED_rtl9617c=y
+CONFIG_FEED_rtl9617c_toys=y
+
+# --- rtl9617c platform apps (PON / PE / QoS / IPTV) ---
+CONFIG_PACKAGE_luci-app-rtl9617c-pon=y
+CONFIG_PACKAGE_luci-app-rtl9617c-pe=y
+CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2=y
+CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2_WITH_DPI=y
+CONFIG_PACKAGE_luci-app-rtl9617c-iptv-v2=y
+CONFIG_PACKAGE_luci-app-omcproxy=y
+
+# --- proxy / network ---
+CONFIG_PACKAGE_luci-app-homeproxy=y
+CONFIG_PACKAGE_luci-app-upnp=y
+CONFIG_PACKAGE_luci-app-natmapt=y
+CONFIG_PACKAGE_natmapt-notify-script-telegram=y
+CONFIG_PACKAGE_stuntman-client=y
+CONFIG_PACKAGE_luci-app-wolultra=y
+CONFIG_PACKAGE_luci-app-lumen=y
+CONFIG_PACKAGE_luci-app-zerotier=y
+CONFIG_PACKAGE_luci-proto-wireguard=y
+CONFIG_PACKAGE_wireguard-tools=y
+CONFIG_PACKAGE_kmod-wireguard=y
+CONFIG_PACKAGE_luci-app-msd_lite=y
+CONFIG_PACKAGE_msd_lite=y
+CONFIG_PACKAGE_luci-app-uhttpd=y
+
+# --- storage / sharing ---
+CONFIG_PACKAGE_luci-app-diskmanager=y
+CONFIG_PACKAGE_automount=y
+CONFIG_PACKAGE_parted=y
+CONFIG_PACKAGE_fdisk=y
+CONFIG_PACKAGE_lsblk=y
+CONFIG_PACKAGE_e2fsprogs=y
+CONFIG_PACKAGE_mount-utils=y
+CONFIG_PACKAGE_kmod-usb3=y
+CONFIG_PACKAGE_kmod-usb-xhci-hcd=y
+CONFIG_PACKAGE_kmod-usb-storage-extras=y
+CONFIG_PACKAGE_kmod-fs-ntfs=y
+CONFIG_PACKAGE_kmod-usb-ledtrig-usbport=y
+
+# --- kernel / conntrack / tuning ---
+CONFIG_PACKAGE_kmod-nft-tproxy=y
+CONFIG_PACKAGE_kmod-nft-socket=y
+CONFIG_PACKAGE_kmod-inet-diag=y
+CONFIG_PACKAGE_kmod-tun=y
+CONFIG_PACKAGE_kmod-tcp-bbr=y
+CONFIG_PACKAGE_kmod-sched-core=y
+CONFIG_PACKAGE_kmod-sched-cake=y
+CONFIG_PACKAGE_kmod-netlink-diag=y
+CONFIG_PACKAGE_kmod-crypto-aead=y
+CONFIG_PACKAGE_kmod-crypto-chacha20poly1305=y
+CONFIG_PACKAGE_kmod-crypto-manager=y
+CONFIG_PACKAGE_kmod-crypto-null=y
+CONFIG_PACKAGE_rpcd-mod-wireguard=y
+
+# --- system / tools ---
+CONFIG_PACKAGE_luci-app-autoreboot=y
+CONFIG_PACKAGE_luci-app-cpufreq=y
+CONFIG_PACKAGE_bash=y
+CONFIG_PACKAGE_coreutils-timeout=y
+CONFIG_PACKAGE_coreutils-nohup=y
+CONFIG_PACKAGE_curl=y
+CONFIG_PACKAGE_jq=y
+CONFIG_PACKAGE_yq=y
+CONFIG_PACKAGE_htop=y
+CONFIG_PACKAGE_iperf3=y
+CONFIG_PACKAGE_smartmontools=y
+CONFIG_PACKAGE_usbutils=y
+CONFIG_PACKAGE_pciutils=y
+CONFIG_PACKAGE_ethtool=y
+CONFIG_PACKAGE_ucode-mod-math=y
+
+# --- disabled defaults (CI parity) ---
+CONFIG_PACKAGE_luci-app-attendedsysupgrade=n
+CONFIG_PACKAGE_luci-app-samba4=n
+CONFIG_PACKAGE_kmod-fs-ksmbd=n
+CONFIG_PACKAGE_luci-app-vlmcsd=n
+CONFIG_PACKAGE_luci-app-wol=n
+CONFIG_PACKAGE_kmod-sound-core=n
+CONFIG_PACKAGE_kmod-usb-audio=n

@@ -1,0 +1,5 @@
+#设备平台
+CONFIG_TARGET_rtl9617c=y
+CONFIG_TARGET_rtl9617c_generic=y
+#设备列表（单机型单 profile，勿开 TARGET_MULTI_PROFILE，否则 wpad-mbedtls / kmod-rtw89-* / kmod-rtl9617c-wfo 保持 =m 不打进 rootfs）
+CONFIG_TARGET_rtl9617c_generic_DEVICE_youhua_pt1570_r10_4ge=y

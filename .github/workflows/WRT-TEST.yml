@@ -29,6 +29,7 @@ on:
           - PONWRT-AN7581
           - PONWRT-AN7583
           - ROCKCHIP
+          - RTL9617C-PT1570R10-4GE
           - ZWRT-ZX279133
           - X86
           - TEST
@@ -42,9 +43,10 @@ on:
           - LiBwrt/LibWrt
           - zhoufla/ponwrt
           - fxfall/ZWRT
+          - crysister/rtl9617c-immortalwrt
       BRANCH:
         default: 'owrt'
-        description: '源码分支，zhoufla/ponwrt 使用 master，fxfall/ZWRT 使用 next，LiBwrt/LibWrt 使用 25.12-nss。'
+        description: '源码分支，zhoufla/ponwrt 与 crysister/rtl9617c-immortalwrt 使用 master，fxfall/ZWRT 使用 next，LiBwrt/LibWrt 使用 25.12-nss。'
         required: true
         type: string
       PACKAGE:
@@ -91,6 +93,6 @@ jobs:
       #仅输出配置文件
       WRT_TEST: ${{inputs.TEST || false}}
       #通用插件配置（PONWRT 机型自动使用 ponwrt 专用文件，其余用 GENERAL.txt）
-      WRT_GENERAL_FILE: ${{ startsWith(inputs.CONFIG, 'PONWRT') && 'GENERAL-PONWRT' || startsWith(inputs.CONFIG, 'ZWRT') && 'GENERAL-ZWRT' || 'GENERAL' }}
+      WRT_GENERAL_FILE: ${{ startsWith(inputs.CONFIG, 'PONWRT') && 'GENERAL-PONWRT' || startsWith(inputs.CONFIG, 'ZWRT') && 'GENERAL-ZWRT' || startsWith(inputs.CONFIG, 'RTL9617C') && 'GENERAL-RTL9617C' || 'GENERAL' }}
       #平台专属追加片段（LIBWRT 追加 NSS/全锥 NAT，IPQ60XX 追加 12M 内核/BTF/honk）
       WRT_EXTRA_CONFIG: ${{ startsWith(inputs.CONFIG, 'LIBWRT') && 'LIBWRT' || startsWith(inputs.CONFIG, 'IPQ60XX') && 'IPQ60XX-HONK' || '' }}
