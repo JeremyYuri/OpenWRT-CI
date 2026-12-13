@@ -209,6 +209,9 @@ jobs:
 
           $GITHUB_WORKSPACE/Scripts/Packages.sh
           $GITHUB_WORKSPACE/Scripts/CustomPackages.sh
+          if [[ "$WRT_CONFIG" == RTL9617C-PT1570R10-4GE ]]; then
+            bash "$GITHUB_WORKSPACE/Scripts/RTL9617C.sh" patch | tee rtl9617c-patches.txt
+          fi
           $GITHUB_WORKSPACE/Scripts/Handles.sh
           $GITHUB_WORKSPACE/.github/scripts/prepare-i2c-tools.sh
 
@@ -223,6 +226,9 @@ jobs:
           else
             cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt $GITHUB_WORKSPACE/Config/$WRT_GENERAL_FILE.txt >> .config
 
+            if [[ "$WRT_CONFIG" == RTL9617C-PT1570R10-4GE || "$WRT_EXTRA_CONFIG" == IPQ60XX-HONK ]]; then
+              cat "$GITHUB_WORKSPACE/Config/HONK.txt" >> .config
+            fi
             # 平台专属追加片段（如 LIBWRT 的 NSS 档位/加速模块），可选，文件不存在或为空则跳过
             if [[ -n "${WRT_EXTRA_CONFIG}" && -f "$GITHUB_WORKSPACE/Config/$WRT_EXTRA_CONFIG.txt" ]]; then
               cat "$GITHUB_WORKSPACE/Config/$WRT_EXTRA_CONFIG.txt" >> .config
@@ -232,7 +238,11 @@ jobs:
           $GITHUB_WORKSPACE/Scripts/Settings.sh
           $GITHUB_WORKSPACE/.github/scripts/prepare-build-host.sh
 
-          make defconfig -j$(nproc) && make clean -j$(nproc)
+          make defconfig -j$(nproc)
+          if [[ "$WRT_CONFIG" == RTL9617C-PT1570R10-4GE ]]; then
+            bash "$GITHUB_WORKSPACE/Scripts/RTL9617C.sh" config
+          fi
+          make clean -j$(nproc)
 
       - name: Prepare Rust Toolchain
         if: ${{ !inputs.WRT_TEST }}
@@ -256,6 +266,20 @@ jobs:
           mkdir -p $GITHUB_WORKSPACE/build-reports
           make -j$(nproc) BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/parallel.tsv" || \
             make -j1 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/serial.tsv"
+
+      - name: Verify RTL9617C firmware
+        if: ${{ !inputs.WRT_TEST && inputs.WRT_CONFIG == 'RTL9617C-PT1570R10-4GE' }}
+        run: |
+          set -o pipefail
+          cd ./wrt/
+          {
+            cat rtl9617c-patches.txt
+            git rev-parse HEAD
+            cat bin/targets/rtl9617c/generic/feeds.buildinfo
+            git -C package/openwrt-honk rev-parse HEAD
+            git -C feeds/rtl9617c/luci-app-rtl9617c-qos-v2 rev-parse HEAD
+            bash "$GITHUB_WORKSPACE/Scripts/RTL9617C.sh" verify
+          } | tee rtl9617c-verification.txt
 
       - name: Collect Build Reports
         if: ${{ !inputs.WRT_TEST && always() }}
@@ -322,6 +346,10 @@ jobs:
 
             find ./bin/targets/ -type f -exec mv -f {} ./upload/ \;
 
+            if [[ "$WRT_CONFIG" == RTL9617C-PT1570R10-4GE ]]; then
+              cp rtl9617c-verification.txt ./upload/
+              (cd upload && sha256sum -- *.itb *.manifest > sha256sums.txt)
+            fi
             make clean -j$(nproc)
           fi
 

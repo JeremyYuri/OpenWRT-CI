@@ -49,7 +49,7 @@ IPQ60XX / IPQ807X 每种机型发布两个版本：
 
 | 分类 | 插件 |
 |---|---|
-| 代理 | `luci-app-homeproxy`（sing-box 内核，IPQ807X / LIBWRT / RTL9617C 默认）；`honk` + `luci-app-honk`（QCA IPQ60XX 与 ZWRT）；`luci-app-nikki`（PONWRT） |
+| 代理 | `luci-app-homeproxy`（sing-box 内核，IPQ807X / LIBWRT 默认）；`honk` + `luci-app-honk`（QCA IPQ60XX、ZWRT 与 RTL9617C）；`luci-app-nikki`（PONWRT） |
 | 内网穿透 | `luci-app-natmapt`（zhoufla fork）+ `natmapt-notify-script-telegram`（端口变更 Telegram 通知）+ `stuntman-client` |
 | 网络 | `luci-app-lumen`（DDNS/证书/反代/端口中继）、`luci-app-upnp`、`luci-app-zerotier`、`luci-proto-wireguard` |
 | 存储 / 共享 | `luci-app-diskmanager`、`luci-app-msd_lite`（IPTV 组播转单播）、`automount` |
@@ -72,3 +72,5 @@ IPQ60XX / IPQ807X 每种机型发布两个版本：
 | `Files` | 构建时注入固件的额外文件（仅 qualcommax）：PCDN IPv6 放行规则与 hotplug，`etc/sysctl.d/99-pcdn-conntrack-qca.conf`（UDP 连接跟踪 30/60） |
 | `Config` | 各平台 .config 配置（每周仅编译 IPQ60XX/IPQ807X、PONWRT、ZWRT 与 RTL9617C，其余保留供 WRT-TEST 手动校验） |
 | `docs` | 插件清单等文档 |
+
+[PT1570-R10 4GE 维护说明](docs/RTL9617C.md)

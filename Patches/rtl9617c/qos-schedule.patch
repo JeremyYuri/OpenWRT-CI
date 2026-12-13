@@ -1,0 +1,108 @@
+diff --git a/htdocs/luci-static/resources/view/rtl9617c-qos-v2/hosts.js b/htdocs/luci-static/resources/view/rtl9617c-qos-v2/hosts.js
+index efeaaad..9d5db3d 100644
+--- a/htdocs/luci-static/resources/view/rtl9617c-qos-v2/hosts.js
++++ b/htdocs/luci-static/resources/view/rtl9617c-qos-v2/hosts.js
+@@ -279,6 +279,19 @@ return view.extend({
+ 		o.value('500000', _('500000 (~500 Mbps)'));
+ 		o.value('1000000', _('1000000 (~1000 Mbps)'));
+ 
++
++		o = s.option(form.DynamicList, 'daily_rates', '每日分时限速');
++		o.modalonly = true;
++		o.description = '设备本地时间，开始-结束 下载 上传（kbps），0 不限速。支持跨午夜，结束时刻不含在内，未覆盖时段使用上方默认值。';
++		o.placeholder = '08:00-18:00 100000 20000';
++		o.validate = function(id, value) {
++			if (!value) return true;
++			var m = /^([01][0-9]|2[0-3]):([0-5][0-9])-([01][0-9]|2[0-3]):([0-5][0-9]) +([0-9]+) +([0-9]+)$/.exec(value.trim());
++			if (!m || (m[1] === m[3] && m[2] === m[4]) || +m[5] > 32767999 || +m[6] > 32767999)
++				return '请输入不同的起止时间和下载、上传值（0–32767999），例如 18:00-00:00 30000 5000。重叠时首条优先。';
++			return true;
++		};
++
+ 		var applimitLink = E('a', {
+ 			href: L.url('admin/network/rtl9617c_qos_v2/applimit'),
+ 			class: 'btn cbi-button rq-btn-sm',
+diff --git a/root/etc/init.d/rtl9617c-qos-v2 b/root/etc/init.d/rtl9617c-qos-v2
+index 5906243..08d20b3 100755
+--- a/root/etc/init.d/rtl9617c-qos-v2
++++ b/root/etc/init.d/rtl9617c-qos-v2
+@@ -9,6 +9,18 @@ APPLY_BIN=/usr/libexec/rtl9617c-qos-v2-apply
+ AUTORATE_BIN=/usr/libexec/rtl9617c-qos-v2-autorate
+ AUDIT_LOG_BIN=/usr/libexec/rtl9617c-audit-logger
+ 
++sync_daily_rates() {
++	local marker='#rtl9617c-qos-v2-daily' job="* * * * * $APPLY_BIN hostpol-only" tab=/etc/crontabs/root
++	if [ "$1" = 1 ] && uci -q show rtl9617c_qos_v2 | grep -qF '.daily_rates='; then
++		if ! grep -qxF "$job $marker" "$tab" 2>/dev/null; then
++			{ [ ! -f "$tab" ] || sed "/$marker$/d" "$tab"; echo "$job $marker"; } | crontab -c /etc/crontabs -
++		fi
++		pidof crond >/dev/null || /etc/init.d/cron start
++	elif grep -q "$marker$" "$tab" 2>/dev/null; then
++		sed "/$marker$/d" "$tab" | crontab -c /etc/crontabs -
++	fi
++}
++
+ start_service() {
+ 	[ -x "$APPLY_BIN" ] || chmod 0755 "$APPLY_BIN" 2>/dev/null
+ 	[ -x "$AUTORATE_BIN" ] || chmod 0755 "$AUTORATE_BIN" 2>/dev/null
+@@ -23,6 +35,8 @@ start_service() {
+ 	config_get_bool audit_en audit enabled 1
+ 	config_get audit_mode audit storage_mode auto
+ 
++	sync_daily_rates "$enabled"
++
+ 	if [ "$enabled" = "1" ] && [ "$ar_en" = "1" ] && [ -x "$AUTORATE_BIN" ]; then
+ 		procd_open_instance autorate
+ 		procd_set_param command "$AUTORATE_BIN"
+@@ -43,6 +57,7 @@ start_service() {
+ }
+ 
+ stop_service() {
++	sync_daily_rates 0
+ 	[ -x "$APPLY_BIN" ] || chmod 0755 "$APPLY_BIN" 2>/dev/null
+ 	"$APPLY_BIN" stop
+ }
+diff --git a/root/usr/share/ucode/rtl9617c/qos_v2_hw.uc b/root/usr/share/ucode/rtl9617c/qos_v2_hw.uc
+index aa184e2..44113c7 100644
+--- a/root/usr/share/ucode/rtl9617c/qos_v2_hw.uc
++++ b/root/usr/share/ucode/rtl9617c/qos_v2_hw.uc
+@@ -585,7 +585,27 @@ export function parse_dos(text) {
+  * Validate and normalize enabled UCI 'host' entries.
+  * Enforces hardware caps (32 MAC slots, 32 directional vmeters) and unique MACs.
+  */
++
++export function daily_rate(rows, now) {
++	if (type(rows) == 'string') rows = [rows];
++	if (type(rows) != 'array') return null;
++	for (let row in rows) {
++		let m = match(trim(row), /^([01][0-9]|2[0-3]):([0-5][0-9])-([01][0-9]|2[0-3]):([0-5][0-9]) +([0-9]+) +([0-9]+)$/);
++		if (!m) continue;
++		let start = int(m[1], 10)*60 + int(m[2], 10);
++		let end = int(m[3], 10)*60 + int(m[4], 10);
++		let down = parse_uint(m[5], 0, HOSTPOL_RATE_MAX_KBPS);
++		let up = parse_uint(m[6], 0, HOSTPOL_RATE_MAX_KBPS);
++		if (down == null || up == null || start == end) continue;
++		if (start < end ? (now >= start && now < end) : (now >= start || now < end))
++			return [down, up];
++	}
++	return null;
++};
++
+ export function build_host_desired(sections) {
++	let clock = localtime();
++	let minute = clock.hour * 60 + clock.min;
+ 	let desired = {};
+ 	let ordered = [];
+ 	let warnings = [];
+@@ -609,6 +629,11 @@ export function build_host_desired(sections) {
+ 		}
+ 		let ingress_kbps = parse_uint(sec.ingress_kbps ?? '0', 0, HOSTPOL_RATE_MAX_KBPS);
+ 		let egress_kbps = parse_uint(sec.egress_kbps ?? '0', 0, HOSTPOL_RATE_MAX_KBPS);
++		let rate = daily_rate(sec.daily_rates, minute);
++		if (rate) {
++			egress_kbps = rate[0];
++			ingress_kbps = rate[1];
++		}
+ 		if (ingress_kbps == null || egress_kbps == null) {
+ 			push(warnings, `Host '${mac}' skipped: invalid kbps rate`);
+ 			continue;

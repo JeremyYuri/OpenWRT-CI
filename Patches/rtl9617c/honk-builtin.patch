@@ -1,0 +1,13 @@
+diff --git a/honk/files/control.sh b/honk/files/control.sh
+index d6f7852..00a1b31 100755
+--- a/honk/files/control.sh
++++ b/honk/files/control.sh
+@@ -63,7 +63,7 @@ module_available() {
+ 	module_loaded "$1" && return 0
+ 	module_path=$(printf '%s' "$1" | tr '_' '-')
+ 	module_dir=/lib/modules/$(uname -r)
+-	[ -r "$module_dir/modules.builtin" ] && grep -Eq "/${1}\.ko$|/${module_path}\.ko$" "$module_dir/modules.builtin" && return 0
++	[ -r "$module_dir/modules.builtin" ] && grep -Eq "(^|/)(${1}|${module_path})\.ko$" "$module_dir/modules.builtin" && return 0
+ 	find "$module_dir" -type f \( -name "$1.ko" -o -name "$1.ko.gz" -o -name "$1.ko.xz" -o -name "$1.ko.zst" \
+ 		-o -name "$module_path.ko" -o -name "$module_path.ko.gz" -o -name "$module_path.ko.xz" -o -name "$module_path.ko.zst" \) -print 2>/dev/null | grep -q .
+ }
