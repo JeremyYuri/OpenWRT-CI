@@ -39,12 +39,12 @@ RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`）
 | 内网穿透 | `luci-app-natmapt`（zhoufla fork）+ `natmapt-notify-script-telegram`（端口变更 Telegram 通知）+ `stuntman-client` |
 | 网络 | `luci-app-lumen`（DDNS/证书/反代/端口中继）、`luci-app-upnp`（RTL9617C）、`luci-app-wol`（RTL9617C）、`luci-app-zerotier`、`luci-proto-wireguard` |
 | 存储 / 共享 | ZWRT：`luci-app-mini-diskmanager`（4IceG 上游原版）；RTL9617C：`luci-app-diskman`（sbwml）+ `automount` |
-| 设备维护 | `luci-app-autoreboot`、`luci-app-cpufreq`（ZWRT）、`luci-app-uhttpd`、`luci-app-npu`（ZWRT，状态 → NPU 加速） |
+| 设备维护 | `luci-app-autoreboot`、`luci-app-cpufreq`（ZWRT）、`luci-app-uhttpd`、`luci-app-vlmcsd`（KMS 激活）、`luci-app-npu`（ZWRT，状态 → NPU 加速） |
 | 界面 | `luci-theme-vantage` + `luci-app-vantage`（网络仪表盘）、简体中文语言包 |
 | 跑分 | `coremark` + `coremark-firstrun`（首次启动跑一次，结果进首页「型号」） |
 
-- 所有插件都来自源码树自带或官方 feeds（`immortalwrt/luci`、`immortalwrt/packages`、各自的平台 feed）；`Scripts/Packages.sh` 里额外克隆的第三方仓库（主题、diskman、mosdns、qbittorrent、openclash 等）默认**不编译**，仅在手动触发工作流时通过 `PACKAGE` 参数启用。
-- 明确不编译：`vlmcsd`、`samba4`（含 `kmod-fs-ksmbd`）、`attendedsysupgrade`（`Settings.sh` 还会从 feeds 的 luci collections 里删掉该项）、`homeproxy` / `sing-box`、`msd_lite`。
+- 所有插件都来自源码树自带或官方 feeds（`immortalwrt/luci`、`immortalwrt/packages`、各自的平台 feed）。`Scripts/Packages.sh` 只克隆两个平台实际用到的上游仓库（vantage 主题、honk、mini-diskmanager、diskman、natmapt/stuntman、lumen），不再保留「克隆备用」的聚合仓库；临时加插件用工作流的 `PACKAGE` 参数。
+- 明确不编译：`samba4`（含 `kmod-fs-ksmbd`）、`attendedsysupgrade`（`Settings.sh` 还会从 feeds 的 luci collections 里删掉该项）、`homeproxy` / `sing-box`、`msd_lite`。
 
 # 目录说明
 
@@ -52,7 +52,7 @@ RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`）
 |---|---|
 | `.github/workflows` | CI 工作流（`WRT-CORE` 为公用编译核心，`WRT-TEST` 为手动配置校验） |
 | `Scripts` | 插件拉取、设置、修补脚本 |
-| `Patches` | 构建时自动应用的补丁：`zte/`（NPU DIAG_SUMMARY 位图统计）、`rtl9617c/`（QoS 分时限速、honk 内置模块） |
+| `Patches` | 构建时自动应用的补丁：`rtl9617c/`（QoS 分时限速、honk 内置模块） |
 | `CustomPackages` | 源码树缺失时自动补入的本地软件包：`luci-app-npu`、`coremark-firstrun` |
 | `Config` | 两个平台的 .config 配置 |
 | `docs` | 插件清单、RTL9617C 维护说明、DNS 故障排查记录 |

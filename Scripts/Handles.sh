@@ -26,16 +26,6 @@ FIX() {
 GNUTLS_FILE="$FEEDS_PATH/packages/libs/gnutls/Makefile"
 FIX "gnutls" "$GNUTLS_FILE" sed -i '/package.mk/a CONFIGURE_ARGS += --without-tpm2' "$GNUTLS_FILE"
 
-#修改argon主题字体和颜色
-FIX "theme-argon" "$PACKAGE_PATH/luci-theme-argon" sed -i \
-	"s/primary '.*'/primary '#31a1a1'/g; s/'0.2'/'0.5'/g; s/'none'/'bing'/g; s/'600'/'normal'/g" \
-	"$PACKAGE_PATH/luci-theme-argon/luci-app-argon-config/root/etc/config/argon"
-
-#修改aurora菜单式样
-FIX "theme-aurora" "$PACKAGE_PATH/luci-app-aurora-config" find \
-	"$PACKAGE_PATH/luci-app-aurora-config/root/usr/share/aurora/" -type f -name '*.template' -exec sed -i \
-	"s/nav_type '.*'/nav_type 'dropdown'/g; s/struct_radius_base '.*'/struct_radius_base '0.125rem'/g" {} +
-
 #修复vantage表单说明宽度限制（anothaDev/luci-theme-vantage#51）
 FIX "theme-vantage" "$PACKAGE_PATH/luci-theme-vantage" sed -i \
 	-e '/^\.cbi-map-descr {/,/^}/ { /max-width: 76ch;/d; }' \

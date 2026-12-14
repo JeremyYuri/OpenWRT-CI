@@ -60,6 +60,7 @@
 | `luci-app-mini-diskmanager` | 磁盘管理：分区、格式化、挂载（4IceG 上游原版，`Scripts/Packages.sh` 以 `pkg` 模式单独提取） |
 | `automount` + `ntfs3-mount` + `fuse3-utils` | USB 存储自动挂载、NTFS3 与 FUSE 支持 |
 | `luci-app-autoreboot` / `luci-app-cpufreq` / `luci-app-uhttpd` / `luci-app-package-manager` | 定时重启、调频、uhttpd 参数、软件包管理 |
+| `luci-app-vlmcsd` + `luci-i18n-vlmcsd-zh-cn` | KMS 激活服务（vlmcsd）的 LuCI 界面，来自 feeds |
 | `luci-app-npu` | 源码树缺失时由 `CustomPackages/` 补入：状态 → NPU 加速页（NPU 与流表统计） |
 
 ### 界面、跑分与明确的关闭项
@@ -68,7 +69,7 @@
 |---|---|
 | 界面 | `luci-theme-vantage` + `luci-app-vantage` + `luci-i18n-vantage(-theme)-zh-cn`，保留 `luci-theme-bootstrap` 兜底；`design`、`aerowrt`、`argon` 关闭 |
 | 跑分 | `coremark`（O3 + 四线程）+ `coremark-firstrun`（首次启动跑一次，结果显示在首页「型号」后） |
-| 关闭 | `luci-app-honk`/`honk`、`luci-app-flowproxy`、`dae`、`luci-app-attendedsysupgrade`、`luci-app-wol`、`luci-app-vlmcsd`、`luci-app-msd_lite`/`msd_lite`、`luci-app-samba4`/`kmod-fs-ksmbd` |
+| 关闭 | `luci-app-honk`/`honk`、`luci-app-flowproxy`、`dae`、`luci-app-attendedsysupgrade`、`luci-app-wol`、`luci-app-msd_lite`/`msd_lite`、`luci-app-samba4`/`kmod-fs-ksmbd` |
 | 参数 | `CCACHE=y`、`DEVEL=y`、`TARGET_ROOTFS_INITRAMFS=y`、`TARGET_ROOTFS_INITRAMFS_SEPARATE=y`（同时产出 `squashfs-sysupgrade.bin` 与 `initramfs.itb`） |
 
 ### 内核模块
@@ -117,36 +118,37 @@
 |---|---|
 | 存储 | `luci-app-diskman`（sbwml）、`automount`、`parted`、`fdisk`、`lsblk`、`e2fsprogs`、`mount-utils`、`kmod-usb3`、`kmod-usb-xhci-hcd`、`kmod-usb-storage-extras`、`kmod-fs-ntfs`、`kmod-usb-ledtrig-usbport` |
 | 内核 | `kmod-nft-tproxy`、`kmod-nft-socket`、`kmod-inet-diag`、`kmod-netlink-diag`、`kmod-tun`、`kmod-tcp-bbr`、`kmod-sched-core`、`kmod-sched-cake`、`kmod-crypto-aead`/`chacha20poly1305`/`manager`/`null`、`rpcd-mod-wireguard` |
-| 工具 | `bash`、`coreutils-timeout`/`nohup`、`curl`、`jq`、`yq`、`htop`、`iperf3`、`smartmontools`、`usbutils`、`pciutils`、`ethtool`、`ucode-mod-math` |
+| 工具 | `bash`、`coreutils-timeout`/`nohup`、`curl`、`jq`、`yq`、`htop`、`iperf3`、`smartmontools`、`usbutils`、`pciutils`、`ethtool`、`ucode-mod-math`、`luci-app-vlmcsd` + `luci-i18n-vlmcsd-zh-cn`（KMS 激活） |
 | 跑分 | `autocore`、`coremark`（四线程）、`coremark-firstrun` |
-| 关闭 | `luci-app-attendedsysupgrade`、`luci-app-samba4`/`kmod-fs-ksmbd`、`luci-app-vlmcsd`、`kmod-sound-core`、`kmod-usb-audio`、`luci-app-cpufreq`、`luci-app-omcproxy`（改用 `omcproxy` 本体）、`luci-app-msd_lite`/`msd_lite`、`stuntman-client` |
+| 关闭 | `luci-app-attendedsysupgrade`、`luci-app-samba4`/`kmod-fs-ksmbd`、`kmod-sound-core`、`kmod-usb-audio`、`luci-app-cpufreq`、`luci-app-omcproxy`（改用 `omcproxy` 本体）、`luci-app-msd_lite`/`msd_lite`、`stuntman-client` |
 
 发布前由 `Scripts/RTL9617C.sh verify` + `tests/rtl9617c/verify.sh` 校验：AutoCore、BTF、Wi-Fi/WFO/DPI 模块、插件清单、分时限速规则、`sha256sums` 与 ITB 设备名。
 
-## 四、已克隆但默认不编译的插件
+## 四、Packages.sh 的克隆范围
 
-以下由 `Scripts/Packages.sh` 克隆到构建树，但没有任何配置选中它们，
-**不会出现在固件里**，仅供手动编译时按需启用：
+`Scripts/Packages.sh` 只克隆两个平台实际用到的上游仓库，**克隆即编译**，没有任何「克隆备用」的条目：
 
-| 分类 | 插件 |
-|---|---|
-| 主题 | argon、aurora、aurora-config、fluent、footstrap、kucat、kucat-config、shadcn（vantage 已作为默认主题启用） |
-| 代理 | openclash |
-| 存储/下载 | diskman（RTL9617C 已启用）、openlist2、qbittorrent、quickfile、mosdns |
-| sirpdboy 系列 | netspeedtest、netwizard、partexp、timecontrol |
-| LianXia233 系列 | airpi3000m-fancontrol、chfs、fm350、h5000m-netmode、mt5700、mt5700m、netmonitor、qmodem-generic |
-| 其他 | easytier、qmodem、`luci-app-tailscale` |
+| 条目 | 仓库 | 提供的包 | 使用平台 |
+|---|---|---|---|
+| vantage | `anothaDev/luci-theme-vantage` | `luci-theme-vantage`、`luci-app-vantage` + i18n | 两个 |
+| honk | `kenzok8/openwrt-honk` | `honk`、`luci-app-honk` | RTL9617C |
+| luci-app-mini-diskmanager | `4IceG/luci-app-mini-diskmanager` | `luci-app-mini-diskmanager` | ZWRT |
+| diskman | `sbwml/luci-app-diskman` | `luci-app-diskman` | RTL9617C |
+| luci-app-lumen | `fxfall/ZWRT`（`pkg` 模式） | `luci-app-lumen` | 两个（源码树自带时跳过） |
+| natmapt / stuntman / luci-app-natmapt | `zhoufla/openwrt-natmapt`、`muink/openwrt-stuntman`、`zhoufla/luci-app-natmapt` | `natmapt`、`natmapt-notify-script-telegram`、`stuntman-client`、`luci-app-natmapt` | 两个（`stuntman-client` 仅 ZWRT 选中） |
+
+主题（argon/aurora/fluent/footstrap/kucat/shadcn）、openclash、mosdns、qbittorrent、openlist2、quickfile、sirpdboy 与 LianXia233 系列、easytier、qmodem、tailscale 等条目**已删除**，随归档分支一起消失；需要时用下一节的 `PACKAGE` 参数临时追加 feeds 里已有的包。
 
 > 本项目不再克隆 `VIKINGYFY/packages`：`miniupnpd`、`sing-box`、`luci-app-homeproxy`、`luci-app-upnp`、`luci-app-wol` 一律使用官方 feeds 原版；磁盘管理各用平台对应的上游仓库（ZWRT 用 4IceG 的 `luci-app-mini-diskmanager`，RTL9617C 用 sbwml 的 `luci-app-diskman`）。
 
 ## 五、如何临时增减插件
 
 手动触发工作流（`workflow_dispatch`）时，在 **PACKAGE** 输入框填写
-（多个用 `\n` 分隔，`Settings.sh` 会追加进 `.config`）：
+（多个用 `\n` 分隔，`Settings.sh` 会追加进 `.config`；包必须已在源码树或 feeds 中）：
 
 ```
-CONFIG_PACKAGE_luci-app-openclash=y
-CONFIG_PACKAGE_luci-app-tailscale=y
+CONFIG_PACKAGE_luci-app-sqm=y
+CONFIG_PACKAGE_luci-app-ddns=y
 ```
 
 或新建 `Config/PRIVATE.txt`（`Settings.sh` 自动合并，当前不存在），
