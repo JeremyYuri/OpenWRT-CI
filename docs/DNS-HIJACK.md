@@ -1,6 +1,6 @@
 # DNS 污染导致 HTTPS 证书报错的排查与固化方案
 
-> 2026-12-08 现场故障：Windows 客户端（Clash Mi + mihomo）经家里路由器
+> 2026-12-08 现场故障：Windows 客户端（Clash Mi + mihomo）经局域网路由器
 > 192.168.1.1 的 SOCKS5 入站访问外网，浏览器提示「您的连接不是私密连接」。
 > 本文记录根因、证据、修复步骤与随后的加固改动。
 >
@@ -78,7 +78,7 @@ curl --resolve gemini.google.com:443:142.251.151.2 https://gemini.google.com
 
 第 4、5 步的对比即结论：**链路没问题、证书链没问题，只有解析被投毒。**
 
-补充：公司侧 DNS（`203.0.113.254`）同样被污染（`gemini.google.com` →
+补充：办公网侧 DNS（`203.0.113.254`）同样被污染（`gemini.google.com` →
 `69.63.178.13`，`www.google.com` → `104.244.42.197`），所以即使规则回退 `DIRECT`
 也照样报错。
 
@@ -128,9 +128,9 @@ resolver:
 `pname(AdGuardHome, mosdns, mihomo, sing-box, clash, frpc, xray, v2ray) -> direct(must)`，
 这些程序名会被**强制直连**从而失败；`gost` 不在名单中，可以正常继承代理。
 
-### 方案 C（最省事，临时用）：客户端切换到机场或 `gohome`
+### 方案 C（最省事，临时用）：客户端切换到订阅代理节点
 
-机场节点海外落地，出站解析在墙外完成，`gemini` / `openai` 立即可用。
+代理节点海外落地，出站解析在墙外完成，`gemini` / `openai` 立即可用。
 
 ### 方案 D（不推荐）：mihomo `hosts` 写死 IP
 
@@ -144,7 +144,7 @@ Google 的 IPv4 组会变，写死只能救急，且 `redir-host` 下容易命�
 
 问题：`ss.router.example.com` 原来是一条**裸 AAAA**，内容为
 `2001::1f90:cb00:7101`（natmap 的 IP4P 编码：`2001::{port}:{ipv4-hi16}:{ipv4-lo16}`，
-`0x18d4`=6356 端口、`0xb7e2` / `0x6a12` = IPv4 两段）。它不指向任何 IPv6 主机，
+`0x1f90`=8080 端口、`0xcb00` / `0x7101` = IPv4 两段）。它不指向任何 IPv6 主机，
 **Cloudflare 只能把它当作「一个名字」原样存储与分发**，而权威解析全程是明文 UDP
 走到 DNS 服务商，正是「解析器声明的 ASN 被复位 / 同网段发往该解析器的 udp/53 被
 改写」那类投毒最容易渗进来的链路（陈立辉《如何绕过 GFW 使用各类代理协议，
@@ -173,12 +173,12 @@ Google 的 IPv4 组会变，写死只能救急，且 `redir-host` 下容易命�
 ```
 [DNS] cache hit ss.router.example.com --> [2001::1f90:cb00:7101] AAAA
 [DNS] cache hit ss.router.example.com --> [] A
-ip4p.go:32 Convert IP4P address ... to 203.0.113.1:6356
+ip4p.go:32 Convert IP4P address ... to 203.0.113.1:8080
 ```
 
 `2001::` 前缀的 AAAA 会被解成 `IPv4:port`，因此**正文里写端口没有意义**：
 `2001::{port}` 一栏填的端口会被 mihomo 重新算，实际只按 IPv4 + 端口覆盖出站目标。
-同一套结构复用到 `wg.router.example.com`（`2001::1f91:cb00:7101`，端口 6376）。
+同一套结构复用到 `wg.router.example.com`（`2001::1f91:cb00:7101`，端口 8081）。
 
 ### 2. natmap 每条样本只发布一条 DNS 记录
 
@@ -192,8 +192,7 @@ IP4P 记录交给同一条 DDNS 流程处理，不再与主机记录互相覆盖
 - 路由器**当前固件**里 `microsocks`(25919) 与 `stunnel`(26017) 仍在运行，
   下一次固件构建后消失；如需立即停用：
   `uci set microsocks.@microsocks[0].enabled='0' && /etc/init.d/microsocks stop`。
-- 客户端当前 profile 已不再出现 `gohome-vl` SOCKS 节点（`PROXY` 只剩
-  `默认 / 手动选择 / 机场前置 / gohome / AI`），`experimental.dialer-ip4p-convert: true`
-  仍在，所以上面第 1 条的记录拆分对 `gohome` 生效前提成立。
+- 客户端当前 profile 已不再出现旧的 SOCKS 节点（`PROXY` 只剩通用分组），
+  `experimental.dialer-ip4p-convert: true` 仍在，所以上面第 1 条的记录拆分依然生效。
 - 结论复用：**凡是让路由器/服务端自己解析域名的入站，都要么给它配 DoH 解析器，
   要么把解析搬回客户端；单靠 honk 的 eBPF DNS 不管 dnsmasq 那条直放链路。**

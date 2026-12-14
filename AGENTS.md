@@ -21,3 +21,8 @@
 - Release 页「源码/分支/提交」必须展示实际 clone 编译的源码（WRT-CORE 从真实 clone 取值，勿改回硬编码）。
 - `Auto-Clean` 保留最近 1 个 Release（`releases_keep_latest: 1`），构建失败时仍有上一版可用；`Cache-Clean` 为每月 1 日（UTC 20:00）清理缓存，不要改回每周，否则每次周构建都会是冷编译。
 - `LICENSE` 里的上游署名（VIKINGYFY）是 MIT 要求，保留；新增文件按需写 `Copyright (C) 2026 zhoufla`。
+
+## 隐私（公开仓库）
+
+- 本仓库是 public：文档、配置、脚本与提交信息里禁止写入真实公网 IPv4/IPv6、自建 DDNS 域名、家庭/办公内网地址、账号密码、密钥与订阅地址；示例一律用文档保留地址段 `203.0.113.0/24`、`2001:db8::/32` 与 `example.com`。
+- 本机私有信息写 `Config/PRIVATE.txt`（已在 `.gitignore` 忽略），不要提交；提交前用 `grep` 自查本次改动，历史用 `git log -p --all | grep -E '<真实值>'` 复核。
