@@ -28,9 +28,6 @@ on:
       WRT_PW:
         required: true
         type: string
-      WRT_REPO:
-        required: true
-        type: string
       WRT_BRANCH:
         required: true
         type: string
@@ -43,10 +40,6 @@ on:
       WRT_TEST:
         required: false
         default: false
-        type: boolean
-      WRT_GENERAL:
-        required: false
-        default: true
         type: boolean
       WRT_GENERAL_FILE:
         required: true
@@ -61,12 +54,11 @@ env:
   WRT_WORD: ${{inputs.WRT_WORD}}
   WRT_IP: ${{inputs.WRT_IP}}
   WRT_PW: ${{inputs.WRT_PW}}
-  WRT_REPO: ${{inputs.WRT_REPO}}
+  WRT_REPO: https://github.com/${{inputs.WRT_SOURCE}}.git
   WRT_BRANCH: ${{inputs.WRT_BRANCH}}
   WRT_SOURCE: ${{inputs.WRT_SOURCE}}
   WRT_PACKAGE: ${{inputs.WRT_PACKAGE}}
   WRT_TEST: ${{inputs.WRT_TEST}}
-  WRT_GENERAL: ${{inputs.WRT_GENERAL}}
   WRT_GENERAL_FILE: ${{inputs.WRT_GENERAL_FILE}}
 
 jobs:
@@ -115,7 +107,6 @@ jobs:
           WRT_CACHE_BRANCH=${WRT_BRANCH//\//-}
           WRT_CACHE_TARGET="$WRT_TARGET-$WRT_SUBTARGET"
           WRT_CACHE_PREFIX="wrt-$WRT_CACHE_SOURCE-$WRT_CACHE_BRANCH-$WRT_CACHE_TARGET"
-          WRT_WIFI=$(grep -oE 'WIFI-(YES|NO)$' <<< "${WRT_CONFIG^^}" || true); WRT_WIFI=${WRT_WIFI:-none}
 
           {
             echo "WRT_INFO=${WRT_SOURCE%%/*}"
@@ -125,7 +116,6 @@ jobs:
             echo "WRT_CACHE_TARGET=$WRT_CACHE_TARGET"
             echo "WRT_SUBTARGET=$WRT_SUBTARGET"
             echo "WRT_TARGET=$WRT_TARGET"
-            echo "WRT_WIFI=$WRT_WIFI"
             echo "WRT_KVER=none"
             echo "WRT_LIST=none"
           } >> "$GITHUB_ENV"
@@ -200,16 +190,12 @@ jobs:
         run: |
           cd ./wrt/
 
-          # TEST 配置或 WRT_GENERAL=false（配置文件自带完整插件集）时不追加通用配置
-          # 其余配置按 WRT_GENERAL_FILE 指定的通用文件合并（ZWRT 用 GENERAL-ZWRT.txt，RTL9617C 用 GENERAL-RTL9617C.txt）
-          if [[ "${WRT_CONFIG,,}" == *"test"* || "${WRT_GENERAL,,}" == "false" ]]; then
-            cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt >> .config
-          else
-            cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt $GITHUB_WORKSPACE/Config/$WRT_GENERAL_FILE.txt >> .config
+          # 所有配置都追加 WRT_GENERAL_FILE 指定的通用配置（该输入必填）
+          cat "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" \
+              "$GITHUB_WORKSPACE/Config/$WRT_GENERAL_FILE.txt" >> .config
 
-            if [[ "$WRT_CONFIG" == RTL9617C-PT1570R10-4GE ]]; then
-              cat "$GITHUB_WORKSPACE/Config/HONK.txt" >> .config
-            fi
+          if [[ "$WRT_CONFIG" == RTL9617C-PT1570R10-4GE ]]; then
+            cat "$GITHUB_WORKSPACE/Config/HONK.txt" >> .config
           fi
 
           $GITHUB_WORKSPACE/Scripts/Settings.sh
@@ -312,12 +298,7 @@ jobs:
             for FILE in $(find ./bin/targets/ -type f -iname "*$WRT_TARGET*") ; do
               EXT=$(basename $FILE | cut -d '.' -f 2-)
               NAME=$(basename $FILE | cut -d '.' -f 1 | grep -io "\($WRT_TARGET\).*")
-              #WIFI-YES/NO 分版配置保留变体字段；当前两个平台均为 none，省略该字段
-              if [[ "$WRT_WIFI" == "none" ]]; then
-                NEW_FILE="$NAME"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_DATE"."$EXT"
-              else
-                NEW_FILE="$NAME"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_WIFI"-"$WRT_DATE"."$EXT"
-              fi
+              NEW_FILE="$NAME"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_DATE"."$EXT"
               mv -f $FILE ./upload/$NEW_FILE
             done
 
@@ -336,11 +317,9 @@ jobs:
           tag_name: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
           files: ./wrt/upload/*.*
           body: |
-            这是个平台固件包，内含多个设备！
-            请注意选择你需要的设备固件！
+            单机型固件，仅适用于 ${{env.WRT_CONFIG}}。
+            刷机前请核对设备型号与配置。
             不要问，刷就完事了！
-
-            全系带开源硬件加速，别问了！
 
             源码：${{env.WRT_REPO}}
             分支：${{env.WRT_BRANCH}}
@@ -352,8 +331,8 @@ jobs:
             登录地址：${{env.WRT_IP}}
             登录密码：${{env.WRT_PW}}
 
-            WIFI名称：${{env.WRT_SSID}}
-            WIFI密码：${{env.WRT_WORD}}
+            无线名称（如有）：${{env.WRT_SSID}}
+            无线密码（如有）：${{env.WRT_WORD}}
 
             内核版本：${{env.WRT_KVER}}
             插件列表：${{env.WRT_LIST}}

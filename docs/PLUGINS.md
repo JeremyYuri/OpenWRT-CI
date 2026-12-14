@@ -18,13 +18,12 @@
 
 > **关键点**：`Scripts/Packages.sh` 中的 `UPDATE_PACKAGE` 只是把第三方仓库克隆到 `./package`，
 > **不等于编译进固件**。OpenWrt 只编译被 `CONFIG_PACKAGE_xxx=y` 选中的包及其依赖。
-> 因此大部分被克隆的插件（openclash、mosdns、qbittorrent、各主题等）默认**不在固件内**，
-> 仅作为备选，可在手动编译时通过 `PACKAGE` 参数启用。
+> 因此被克隆的插件默认**不进固件**，是否编译由对应平台 config 的 `CONFIG_PACKAGE_xxx=y` 决定，
+> 也可在手动编译时通过 `PACKAGE` 参数启用。
 
 配置合并规则（`WRT-CORE.yml`）：
 
-- 配置名包含 `test` 或 `WRT_GENERAL=false` → 只用该文件，**不合并**通用配置
-- 其余配置 → `Config/<配置名>.txt` + `Config/<WRT_GENERAL_FILE>.txt`（该输入必填，无默认值）
+- 所有配置 → `Config/<配置名>.txt` + `Config/<WRT_GENERAL_FILE>.txt`（该输入必填，无默认值）
   - `ZWRT-*` → `GENERAL-ZWRT`
   - `RTL9617C-*` → `GENERAL-RTL9617C` + `HONK.txt`
 
@@ -57,7 +56,7 @@
 
 | 插件 | 作用 |
 |---|---|
-| `luci-app-mini-diskmanager` | 磁盘管理：分区、格式化、挂载（4IceG 上游原版，`Scripts/Packages.sh` 以 `pkg` 模式单独提取） |
+| `luci-app-mini-diskmanager` | 磁盘管理：分区、格式化、挂载（4IceG 上游原版，整仓克隆后由 OpenWrt 扫描到仓库子目录；不能用 `pkg` 模式，同名目录会被删） |
 | `automount` + `ntfs3-mount` + `fuse3-utils` | USB 存储自动挂载、NTFS3 与 FUSE 支持 |
 | `luci-app-autoreboot` / `luci-app-cpufreq` / `luci-app-uhttpd` / `luci-app-package-manager` | 定时重启、调频、uhttpd 参数、软件包管理 |
 | `luci-app-vlmcsd` + `luci-i18n-vlmcsd-zh-cn` | KMS 激活服务（vlmcsd）的 LuCI 界面，来自 feeds |
@@ -126,7 +125,7 @@
 
 ## 四、Packages.sh 的克隆范围
 
-`Scripts/Packages.sh` 只克隆两个平台实际用到的上游仓库，**克隆即编译**，没有任何「克隆备用」的条目：
+`Scripts/Packages.sh` 只保留两个平台需要的上游条目，**克隆只是放入 `./package`，是否编译由对应平台 config 的 `CONFIG_PACKAGE_xxx=y` 决定**，没有任何「克隆备用」的条目：
 
 | 条目 | 仓库 | 提供的包 | 使用平台 |
 |---|---|---|---|
@@ -172,7 +171,7 @@ Tag 一并删除；由于现在每周只编译一次，保留上一版可避免�
 `Cache-Clean` 每月 1 日 UTC 20:00（北京时间 2 日 4 点）清理全部构建缓存，频率低于周构建，
 使周编译能复用上次的 ccache；配合 `WRT-CORE` 的 `cache-rollover` 分代清理控制缓存体积。
 
-`WRT-TEST` 为手动工作流，只列 ZWRT / RTL9617C 两个配置，用于发版前校验 `.config` 合并结果。
+两个平台工作流提供 `TEST` 输入，用于发版前只生成 `.config`、不编译固件。
 
 所有配置共用默认参数：
 

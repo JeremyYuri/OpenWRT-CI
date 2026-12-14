@@ -43,19 +43,19 @@ RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`）
 | 界面 | `luci-theme-vantage` + `luci-app-vantage`（网络仪表盘）、简体中文语言包 |
 | 跑分 | `coremark` + `coremark-firstrun`（首次启动跑一次，结果进首页「型号」） |
 
-- 所有插件都来自源码树自带或官方 feeds（`immortalwrt/luci`、`immortalwrt/packages`、各自的平台 feed）。`Scripts/Packages.sh` 只克隆两个平台实际用到的上游仓库（vantage 主题、honk、mini-diskmanager、diskman、natmapt/stuntman、lumen），不再保留「克隆备用」的聚合仓库；临时加插件用工作流的 `PACKAGE` 参数。
+- 所有插件都来自源码树自带或官方 feeds（`immortalwrt/luci`、`immortalwrt/packages`、各自的平台 feed）。`Scripts/Packages.sh` 只保留两个平台需要的上游条目（每次构建克隆到 `./package`：vantage 主题、honk、mini-diskmanager、diskman、natmapt/stuntman、lumen），不再保留「克隆备用」的聚合仓库；临时加插件用工作流的 `PACKAGE` 参数。
 - 明确不编译：`samba4`（含 `kmod-fs-ksmbd`）、`attendedsysupgrade`（`Settings.sh` 还会从 feeds 的 luci collections 里删掉该项）、`homeproxy` / `sing-box`、`msd_lite`。
 
 # 目录说明
 
 | 目录 | 内容 |
 |---|---|
-| `.github/workflows` | CI 工作流（`WRT-CORE` 为公用编译核心，`WRT-TEST` 为手动配置校验） |
+| `.github/workflows` | CI 工作流（`WRT-CORE` 为公用编译核心；两个平台工作流提供 `TEST` 配置校验） |
 | `Scripts` | 插件拉取、设置、修补脚本 |
 | `Patches` | 构建时自动应用的补丁：`rtl9617c/`（QoS 分时限速、honk 内置模块） |
 | `CustomPackages` | 源码树缺失时自动补入的本地软件包：`luci-app-npu`、`coremark-firstrun`、`luci-app-3proxy`（备用，两个平台都不选） |
 | `Config` | 两个平台的 .config 配置 |
-| `docs` | 插件清单、RTL9617C 维护说明、DNS 故障排查记录 |
+| `docs` | 插件清单、RTL9617C 维护说明 |
 | `tests` | RTL9617C 固件产物校验（`verify.sh` + `test.uc`） |
 
 # 默认参数

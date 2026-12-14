@@ -30,19 +30,13 @@ permissions: write-all
 #CI任务
 jobs:
   config:
-    name: ${{matrix.CONFIG}}
-    strategy:
-      fail-fast: false
-      matrix:
-        CONFIG: [ZWRT-ZX279133]
-        SOURCE: [fxfall/ZWRT]
-        BRANCH: [next]
+    name: ZWRT-ZX279133
 
     #调用公用编译核心WRT-CORE.yml
     uses: ./.github/workflows/WRT-CORE.yml
     with:
       #编译配置（机型配置，插件集中在 GENERAL-ZWRT.txt）
-      WRT_CONFIG: ${{matrix.CONFIG}}
+      WRT_CONFIG: ZWRT-ZX279133
       #默认主题
       WRT_THEME: vantage
       #默认主机名
@@ -55,12 +49,10 @@ jobs:
       WRT_IP: 192.168.1.1
       #默认密码，仅作提示，修改无用
       WRT_PW: 无
-      #源码链接
-      WRT_REPO: https://github.com/${{matrix.SOURCE}}.git
       #源码分支
-      WRT_BRANCH: ${{matrix.BRANCH}}
+      WRT_BRANCH: next
       #源码名称
-      WRT_SOURCE: ${{matrix.SOURCE}}
+      WRT_SOURCE: fxfall/ZWRT
       #插件调整
       WRT_PACKAGE: ${{inputs.PACKAGE}}
       #仅输出配置文件
