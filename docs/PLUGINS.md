@@ -139,6 +139,8 @@
 
 主题（argon/aurora/fluent/footstrap/kucat/shadcn）、openclash、mosdns、qbittorrent、openlist2、quickfile、sirpdboy 与 LianXia233 系列、easytier、qmodem、tailscale 等条目**已删除**，随归档分支一起消失；需要时用下一节的 `PACKAGE` 参数临时追加 feeds 里已有的包。
 
+`CustomPackages/` 另外保留了一个**不默认编译**的本地包：`luci-app-3proxy`（3proxy 的 LuCI 界面，`DEPENDS:=+luci-base +rpcd +3proxy`，`3proxy` / `stunnel` 都在 feeds 里）。当前两个平台都没选它，需要 HTTP 代理 / SOCKS5 over TLS 入站时，用 `PACKAGE` 输入 `CONFIG_PACKAGE_luci-app-3proxy=y` 和 `CONFIG_PACKAGE_3proxy=y` 即可，不必改脚本。
+
 > 本项目不再克隆 `VIKINGYFY/packages`：`miniupnpd`、`sing-box`、`luci-app-homeproxy`、`luci-app-upnp`、`luci-app-wol` 一律使用官方 feeds 原版；磁盘管理各用平台对应的上游仓库（ZWRT 用 4IceG 的 `luci-app-mini-diskmanager`，RTL9617C 用 sbwml 的 `luci-app-diskman`）。
 
 ## 五、如何临时增减插件

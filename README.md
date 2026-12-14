@@ -53,7 +53,7 @@ RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`）
 | `.github/workflows` | CI 工作流（`WRT-CORE` 为公用编译核心，`WRT-TEST` 为手动配置校验） |
 | `Scripts` | 插件拉取、设置、修补脚本 |
 | `Patches` | 构建时自动应用的补丁：`rtl9617c/`（QoS 分时限速、honk 内置模块） |
-| `CustomPackages` | 源码树缺失时自动补入的本地软件包：`luci-app-npu`、`coremark-firstrun` |
+| `CustomPackages` | 源码树缺失时自动补入的本地软件包：`luci-app-npu`、`coremark-firstrun`、`luci-app-3proxy`（备用，两个平台都不选） |
 | `Config` | 两个平台的 .config 配置 |
 | `docs` | 插件清单、RTL9617C 维护说明、DNS 故障排查记录 |
 | `tests` | RTL9617C 固件产物校验（`verify.sh` + `test.uc`） |

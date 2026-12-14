@@ -1,0 +1,14 @@
+{
+	"admin/services/3proxy": {
+		"title": "3proxy",
+		"order": 65,
+		"action": {
+			"type": "view",
+			"path": "3proxy"
+		},
+		"depends": {
+			"acl": [ "luci-app-3proxy" ],
+			"fs": { "/etc/config/luci-3proxy": "file" }
+		}
+	}
+}

@@ -20,6 +20,7 @@
 - 默认主题使用 vantage：`luci-theme-vantage` + `luci-app-vantage`（网络仪表盘）；`Settings.sh` 的主题配套应用行保留（`luci-app-vantage-config` 不存在，defconfig 自动忽略），ZWRT 保留 `luci-theme-bootstrap` 兜底。
 - Release 页「源码/分支/提交」必须展示实际 clone 编译的源码（WRT-CORE 从真实 clone 取值，勿改回硬编码）。
 - `Auto-Clean` 保留最近 1 个 Release（`releases_keep_latest: 1`），构建失败时仍有上一版可用；`Cache-Clean` 为每月 1 日（UTC 20:00）清理缓存，不要改回每周，否则每次周构建都会是冷编译。
+- `CustomPackages/` 里 `luci-app-npu`、`coremark-firstrun` 随配置启用；`luci-app-3proxy` 是**保留备用**（两个平台都不选，依赖 feeds 的 `3proxy`，需要 HTTP/SOCKS5 入站时用 `PACKAGE` 启用），不要因为「当前没编译」就删掉。
 - `LICENSE` 里的上游署名（VIKINGYFY）是 MIT 要求，保留；新增文件按需写 `Copyright (C) 2026 zhoufla`。
 
 ## 隐私（公开仓库）
