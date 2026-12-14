@@ -65,5 +65,5 @@ jobs:
       WRT_PACKAGE: ${{inputs.PACKAGE}}
       #仅输出配置文件
       WRT_TEST: ${{inputs.TEST || false}}
-      #通用插件配置（ZWRT 专用，与 QCA/PONWRT 分开维护）
+      #通用插件配置（ZWRT 专用）
       WRT_GENERAL_FILE: GENERAL-ZWRT

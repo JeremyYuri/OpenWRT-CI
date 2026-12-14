@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-# Copyright (C) 2026 VIKINGYFY
+# Copyright (C) 2026 zhoufla
 
-#CI项目
+#CI项目：手动校验（仅 ZWRT / RTL9617C 两个平台）
 name: WRT-TEST
 
 #CI计划
@@ -10,43 +10,22 @@ on:
   workflow_dispatch:
     inputs:
       CONFIG:
-        default: 'MEDIATEK-WIFI-YES'
+        default: 'RTL9617C-PT1570R10-4GE'
         required: true
         type: choice
         options:
-          - IPQ53XX
-          - IPQ60XX-WIFI-NO
-          - IPQ60XX-WIFI-YES
-          - IPQ807X-WIFI-NO
-          - IPQ807X-WIFI-YES
-          - IPQ95XX
-          - LIBWRT-IPQ60XX-WIFI-NO
-          - LIBWRT-IPQ60XX-WIFI-YES
-          - LIBWRT-IPQ807X-WIFI-NO
-          - LIBWRT-IPQ807X-WIFI-YES
-          - MEDIATEK-WIFI-NO
-          - MEDIATEK-WIFI-YES
-          - PONWRT-AN7581
-          - PONWRT-AN7583
-          - ROCKCHIP
           - RTL9617C-PT1570R10-4GE
           - ZWRT-ZX279133
-          - X86
-          - TEST
       SOURCE:
-        default: 'VIKINGYFY/immortalwrt'
+        default: 'crysister/rtl9617c-immortalwrt'
         required: true
         type: choice
         options:
-          - VIKINGYFY/immortalwrt
-          - immortalwrt/immortalwrt
-          - LiBwrt/LibWrt
-          - zhoufla/ponwrt
-          - fxfall/ZWRT
           - crysister/rtl9617c-immortalwrt
+          - fxfall/ZWRT
       BRANCH:
-        default: 'owrt'
-        description: '源码分支，zhoufla/ponwrt 与 crysister/rtl9617c-immortalwrt 使用 master，fxfall/ZWRT 使用 next，LiBwrt/LibWrt 使用 25.12-nss。'
+        default: 'master'
+        description: '源码分支：crysister/rtl9617c-immortalwrt 使用 master，fxfall/ZWRT 使用 next。'
         required: true
         type: string
       PACKAGE:
@@ -73,13 +52,13 @@ jobs:
       #默认主题
       WRT_THEME: vantage
       #默认主机名
-      WRT_NAME: ${{ inputs.CONFIG == 'RTL9617C-PT1570R10-4GE' && 'PT1570-R10' || 'OWRT' }}
+      WRT_NAME: ${{ startsWith(inputs.CONFIG, 'RTL9617C') && 'PT1570-R10' || 'ZWRT' }}
       #默认WIFI名称
-      WRT_SSID: ${{ inputs.CONFIG == 'RTL9617C-PT1570R10-4GE' && 'PT1570-R10' || 'OWRT' }}
+      WRT_SSID: ${{ startsWith(inputs.CONFIG, 'RTL9617C') && 'PT1570-R10' || 'ZWRT' }}
       #默认WIFI密码
       WRT_WORD: 12345678
       #默认地址
-      WRT_IP: ${{ inputs.CONFIG == 'RTL9617C-PT1570R10-4GE' && '192.168.1.1' || '192.168.1.1' }}
+      WRT_IP: 192.168.1.1
       #默认密码，仅作提示，修改无用
       WRT_PW: 无
       #源码链接
@@ -92,7 +71,5 @@ jobs:
       WRT_PACKAGE: ${{inputs.PACKAGE}}
       #仅输出配置文件
       WRT_TEST: ${{inputs.TEST || false}}
-      #通用插件配置（PONWRT 机型自动使用 ponwrt 专用文件，其余用 GENERAL.txt）
-      WRT_GENERAL_FILE: ${{ startsWith(inputs.CONFIG, 'PONWRT') && 'GENERAL-PONWRT' || startsWith(inputs.CONFIG, 'ZWRT') && 'GENERAL-ZWRT' || startsWith(inputs.CONFIG, 'RTL9617C') && 'GENERAL-RTL9617C' || 'GENERAL' }}
-      #平台专属追加片段（LIBWRT 追加 NSS/全锥 NAT，IPQ60XX 追加 12M 内核/BTF/honk）
-      WRT_EXTRA_CONFIG: ${{ startsWith(inputs.CONFIG, 'LIBWRT') && 'LIBWRT' || startsWith(inputs.CONFIG, 'IPQ60XX') && 'IPQ60XX-HONK' || '' }}
+      #通用插件配置（ZWRT 用 GENERAL-ZWRT，RTL9617C 用 GENERAL-RTL9617C）
+      WRT_GENERAL_FILE: ${{ startsWith(inputs.CONFIG, 'ZWRT') && 'GENERAL-ZWRT' || 'GENERAL-RTL9617C' }}

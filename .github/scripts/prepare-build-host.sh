@@ -12,8 +12,8 @@ sed -i '/^CONFIG_GOLANG_BUILD_BOOTSTRAP=/d; /^# CONFIG_GOLANG_BUILD_BOOTSTRAP is
 printf '# CONFIG_GOLANG_BUILD_BOOTSTRAP is not set\nCONFIG_GOLANG_EXTERNAL_BOOTSTRAP_ROOT="%s"\n' "$GO_ROOT" >> .config
 
 # PGO is unnecessary for the build host; keep target Python flags intact.
-# 只有带 ci-host-python-args 目标的 fork（VIKINGYFY）才能做这项校验，
-# 上游 immortalwrt/packages（LibWrt 使用）没有该目标，直接跳过。
+# 只有带 ci-host-python-args 目标的 fork 才能做这项校验，
+# 上游 immortalwrt/packages 没有该目标，直接跳过。
 PYTHON_MAKEFILE=feeds/packages/lang/python/python3/Makefile
 if [ -f "$PYTHON_MAKEFILE" ] && grep -q 'ci-host-python-args' "$PYTHON_MAKEFILE"; then
 	sed -i '/^HOST_CONFIGURE_ARGS[[:space:]]*+=/,/^$/s/--enable-optimizations/--disable-optimizations/' "$PYTHON_MAKEFILE"

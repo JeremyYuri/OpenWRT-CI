@@ -12,13 +12,12 @@
 
 ## 项目决策（勿随上游漂移）
 
-- 每周编译仅保留：QCA-ALL（IPQ60XX、IPQ807X，`VIKINGYFY/immortalwrt` `owrt`）、LIBWRT-ALL（IPQ60XX、IPQ807X，`LiBwrt/LibWrt` `25.12-nss`，NSS 加速版）、PONWRT-ALL（AIROHA AN7581/AN7583，`zhoufla/ponwrt` `master`）、ZWRT-ALL（ZTE ZX279133，`fxfall/ZWRT` `next`，即 ZWRT Next v3.0 测试分支，未来取代 `master`）与 RTL9617C-ALL（友华 PT1570-R10 4GE，`crysister/rtl9617c-immortalwrt` `master`）；其余平台（IPQ53XX、IPQ95XX、MediaTek、Rockchip、X86）不编。
-- LIBWRT-ALL 与 QCA-ALL 是**同平台双源码**：插件集共用 `Config/GENERAL.txt`，平台差异只放在 `Config/LIBWRT.txt`（`WRT_EXTRA_CONFIG` 追加），不要复制整份通用配置。
-- `QCA-ALL` 的 `IPQ60XX-*`（`VIKINGYFY/immortalwrt` `owrt`）通过 `WRT_EXTRA_CONFIG: IPQ60XX-HONK` 覆盖为 `honk` + 内核内置 BTF，并由 `Scripts/Settings.sh` 将 JDCloud `KERNEL_SIZE` 扩至 `12288k`（12M）；刷机前设备需具备 12M GPT 分区表。`ZWRT-ALL` 同样使用 `honk` + 内置 BTF；`IPQ807X` / `LIBWRT-ALL` 维持 `homeproxy`，RTL9617C 使用 `honk`，`PONWRT-ALL` 维持 `nikki`。RTL9617C（`RTL9617C-PT1570R10-4GE`）必须保持单机型单 profile（勿开 `TARGET_MULTI_PROFILE`），否则 `wpad-mbedtls`、`kmod-rtw89-*`、`kmod-rtl9617c-wfo` 会保持 `=m` 不打进 rootfs。
-- LibWrt 没有 `fullconenat-sonic`，全锥 NAT 改用其自带的 firewall4 fullcone 补丁（`kmod-nft-fullcone` + `defaults.fullcone`），不要尝试把 VIKINGYFY 的包塞进 LibWrt。
-- AIROHA 平台固件统一由 PONWRT-ALL 用 zhoufla/ponwrt 源码发布，不采用上游 VIKINGYFY 源码的 AIROHA 构建（`AIROHA-ALL.yml`），避免同源重复编译。
-- 默认主题使用上游同款 vantage：`luci-theme-vantage` + `luci-app-vantage`（网络仪表盘）；`Settings.sh` 的主题配套应用行保留（`luci-app-vantage-config` 不存在，defconfig 自动忽略），ZWRT 保留 `luci-theme-bootstrap` 兜底。
+- **本仓库是独立项目，不是 `VIKINGYFY/OpenWRT-CI` 的 fork，也不再同步上游。** 不要添加 `upstream` 远程、不要整仓 merge 或 cherry-pick 上游提交；需要借鉴某个改动时手抄并按本项目两个平台重新验证。
+- 每周只编译两个平台：ZWRT-ALL（ZTE ZX279133，`fxfall/ZWRT` `next`，即 ZWRT Next v3.0 测试分支，未来取代 `master`）与 RTL9617C-ALL（友华 PT1570-R10 4GE，`crysister/rtl9617c-immortalwrt` `master`）。IPQ60XX/IPQ807X、Airoha AN7581/AN7583 以及 IPQ53XX/IPQ95XX/MediaTek/Rockchip/X86 已归档到 `archive/ipq-ponwrt` 分支，**不要在 main 上恢复这些工作流或配置**；确需恢复时按该分支 `ARCHIVE.md` 说明整组取回。
+- 一个平台一份通用配置，互不混用：ZWRT 用 `Config/GENERAL-ZWRT.txt`，RTL9617C 用 `Config/GENERAL-RTL9617C.txt`，由各工作流的 `WRT_GENERAL_FILE` 指定（该输入为必填，`WRT-CORE` 不再有默认值）。RTL9617C 额外追加 `Config/HONK.txt`（`honk` + 内核 `DEBUG_INFO_BTF`/`BPF_EVENTS`/`XDP_SOCKETS`）；ZWRT 用源码树自带的 `luci-app-prism` 作代理，`honk` 在 ZWRT 配置里显式关闭。
+- RTL9617C（`RTL9617C-PT1570R10-4GE`）必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE` / `TARGET_PER_DEVICE_ROOTFS`），否则 `wpad-mbedtls`、`kmod-rtw89-*`、`kmod-rtl9617c-wfo` 会保持 `=m` 不打进 rootfs；`Scripts/RTL9617C.sh config` 会拦截。
+- **插件来源只用官方 feeds 或项目上游原版**：`Scripts/Packages.sh` 里禁止再引入个人聚合仓库（如 `VIKINGYFY/packages`）。磁盘管理 ZWRT 用 4IceG 原版 `luci-app-mini-diskmanager`（`UPDATE_PACKAGE` 的 `pkg` 模式单独提取），RTL9617C 用 sbwml 的 `luci-app-diskman`；`luci-app-upnp`、`luci-app-wol`、`miniupnpd`、`sing-box` 一律走 feeds 自带版本。新增条目若某个平台不编译，直接不写，不要为了「以后可能用」保留。
+- 默认主题使用 vantage：`luci-theme-vantage` + `luci-app-vantage`（网络仪表盘）；`Settings.sh` 的主题配套应用行保留（`luci-app-vantage-config` 不存在，defconfig 自动忽略），ZWRT 保留 `luci-theme-bootstrap` 兜底。
 - Release 页「源码/分支/提交」必须展示实际 clone 编译的源码（WRT-CORE 从真实 clone 取值，勿改回硬编码）。
 - `Auto-Clean` 保留最近 1 个 Release（`releases_keep_latest: 1`），构建失败时仍有上一版可用；`Cache-Clean` 为每月 1 日（UTC 20:00）清理缓存，不要改回每周，否则每次周构建都会是冷编译。
-- 停编平台的 `Config/*.txt` 保留，供 WRT-TEST 手动校验，不删除。
-- 同步上游 VIKINGYFY/OpenWRT-CI 时按需 cherry-pick / 手动合并，不整仓 merge，避免带回已删除的工作流与不需要的平台。
+- `LICENSE` 里的上游署名（VIKINGYFY）是 MIT 要求，保留；新增文件按需写 `Copyright (C) 2026 zhoufla`。

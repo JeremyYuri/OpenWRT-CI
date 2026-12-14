@@ -49,12 +49,7 @@ on:
         default: true
         type: boolean
       WRT_GENERAL_FILE:
-        required: false
-        default: GENERAL
-        type: string
-      WRT_EXTRA_CONFIG:
-        required: false
-        default: ''
+        required: true
         type: string
 
 env:
@@ -73,7 +68,6 @@ env:
   WRT_TEST: ${{inputs.WRT_TEST}}
   WRT_GENERAL: ${{inputs.WRT_GENERAL}}
   WRT_GENERAL_FILE: ${{inputs.WRT_GENERAL_FILE}}
-  WRT_EXTRA_CONFIG: ${{inputs.WRT_EXTRA_CONFIG}}
 
 jobs:
   core:
@@ -190,19 +184,6 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Apply Patches
-        run: |
-          cd ./wrt/
-
-          $GITHUB_WORKSPACE/Scripts/Patch.sh
-
-      - name: Custom Files
-        if: ${{ env.WRT_TARGET == 'qualcommax' }}
-        run: |
-          mkdir -p ./wrt/files/
-          cp -rf $GITHUB_WORKSPACE/Files/. ./wrt/files/
-          chmod +x ./wrt/files/etc/hotplug.d/iface/99-pcdn-v6-update ./wrt/files/etc/uci-defaults/99-pcdn-v6-rule
-
       - name: Custom Packages
         run: |
           cd ./wrt/
@@ -220,18 +201,14 @@ jobs:
           cd ./wrt/
 
           # TEST 配置或 WRT_GENERAL=false（配置文件自带完整插件集）时不追加通用配置
-          # 其余配置按 WRT_GENERAL_FILE 指定的通用文件合并（QCA/LIBWRT 用 GENERAL.txt，PONWRT 用 GENERAL-PONWRT.txt）
+          # 其余配置按 WRT_GENERAL_FILE 指定的通用文件合并（ZWRT 用 GENERAL-ZWRT.txt，RTL9617C 用 GENERAL-RTL9617C.txt）
           if [[ "${WRT_CONFIG,,}" == *"test"* || "${WRT_GENERAL,,}" == "false" ]]; then
             cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt >> .config
           else
             cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt $GITHUB_WORKSPACE/Config/$WRT_GENERAL_FILE.txt >> .config
 
-            if [[ "$WRT_CONFIG" == RTL9617C-PT1570R10-4GE || "$WRT_EXTRA_CONFIG" == IPQ60XX-HONK ]]; then
+            if [[ "$WRT_CONFIG" == RTL9617C-PT1570R10-4GE ]]; then
               cat "$GITHUB_WORKSPACE/Config/HONK.txt" >> .config
-            fi
-            # 平台专属追加片段（如 LIBWRT 的 NSS 档位/加速模块），可选，文件不存在或为空则跳过
-            if [[ -n "${WRT_EXTRA_CONFIG}" && -f "$GITHUB_WORKSPACE/Config/$WRT_EXTRA_CONFIG.txt" ]]; then
-              cat "$GITHUB_WORKSPACE/Config/$WRT_EXTRA_CONFIG.txt" >> .config
             fi
           fi
 
@@ -335,7 +312,7 @@ jobs:
             for FILE in $(find ./bin/targets/ -type f -iname "*$WRT_TARGET*") ; do
               EXT=$(basename $FILE | cut -d '.' -f 2-)
               NAME=$(basename $FILE | cut -d '.' -f 1 | grep -io "\($WRT_TARGET\).*")
-              #WIFI-YES/NO 分版配置保留变体字段，其余（PONWRT/AIROHA/ROCKCHIP/X86 等）省略
+              #WIFI-YES/NO 分版配置保留变体字段；当前两个平台均为 none，省略该字段
               if [[ "$WRT_WIFI" == "none" ]]; then
                 NEW_FILE="$NAME"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_DATE"."$EXT"
               else

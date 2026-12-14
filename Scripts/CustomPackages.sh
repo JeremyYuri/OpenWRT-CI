@@ -3,7 +3,7 @@
 # Copyright (C) 2026 zhoufla
 
 #安装 CustomPackages/ 下的本地软件包（源码树中已有同名包时跳过，
-#避免覆盖 ponwrt 源码自带的同名包）
+#避免覆盖源码树自带的同名包）
 
 CUSTOM_DIR="$GITHUB_WORKSPACE/CustomPackages"
 

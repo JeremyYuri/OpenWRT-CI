@@ -52,13 +52,6 @@ FIX "theme-vantage" "$PACKAGE_PATH/luci-theme-vantage" sed -i \
 FIX "natmapt" "$PACKAGE_PATH/luci-app-natmapt" sed -i "s/network/services/g" \
 	"$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app-natmap.json"
 
-#预置 nikki 的 GeoIP/GeoSite 软链到 v2ray-geodata，避免冷启动直连 GitHub 拉取超时
-NIKKI_MAKEFILE="$PACKAGE_PATH/OpenWrt-nikki/nikki/Makefile"
-if [ -f "$NIKKI_MAKEFILE" ] && ! grep -q 'GeoIP.dat' "$NIKKI_MAKEFILE"; then
-	FIX "nikki-geodata" "$NIKKI_MAKEFILE" sh -c '
-		awk '"'"'{ print } /\$\(INSTALL_DIR\) \$\(1\)\/etc\/nikki\/run\/providers\/proxy/ { print "\t$(LN) /usr/share/v2ray/geoip.dat $(1)/etc/nikki/run/GeoIP.dat"; print "\t$(LN) /usr/share/v2ray/geosite.dat $(1)/etc/nikki/run/GeoSite.dat" }'"'"' "$1" > "$1.tmp" && mv "$1.tmp" "$1"
-	' _ "$NIKKI_MAKEFILE"
-fi
 ZTE_PATCH_DIR="./target/linux/zte/patches-7.3"
 
 #在 fnoffload DIAG_SUMMARY 中直接输出 O(1) 位图统计的 zcam=%u/%u，避免 LuCI 轮询时全表遍历 zx279133-flows-*
