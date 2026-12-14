@@ -6,6 +6,10 @@
 - 提交推送前再次 fetch 确认远端没有新提交；推送被拒（fetch first）时先 rebase 整合远端变更再推，禁止 `--force`。
 - 本仓库每周一有定时构建（北京时间 5:21，UTC 周日 21:21），任何推送都会影响下一轮编译，推送前确认改动意图明确、提交信息写清原因。
 
+## 编译前同步源码
+
+- 每次编译前先更新代码；如果编译所用的源码仓库是上游 fork，先同步上游再编译，避免用陈旧快照。
+
 ## 环境备注
 
 - 本机 `/etc/ssh` 配置属主异常（`nobody:nogroup`，因根分区只读镜像打包时 uid 映射丢失；根分区 ro，`chown` 无法修复，勿尝试），直接 push/fetch 会报 `Bad owner or permissions on /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf`；统一使用 `GIT_SSH_COMMAND='ssh -F ~/.ssh/config' git fetch/push ...` 绕过系统级 ssh 配置。
