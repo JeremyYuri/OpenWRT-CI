@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 VIKINGYFY
 
+# 默认 LAN IP 固定为 192.168.6.1（覆盖工作流 WRT_IP）
+WRT_IP="192.168.6.1"
+
 #移除luci-app-attendedsysupgrade
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "/attendedsysupgrade/d" {} +
 #修改默认主题
