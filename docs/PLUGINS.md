@@ -97,7 +97,7 @@
 | `luci-app-rtl9617c-pon` | PON 状态与配置（feed `rtl9617c`） |
 | `luci-app-rtl9617c-pe` | 平台工程/调试入口 |
 | `luci-app-rtl9617c-qos-v2` + `..._WITH_DPI` | QoS v2，带 DPI 识别；`Patches/rtl9617c/qos-schedule.patch` 在其上扩展分时限速 |
-| `luci-app-rtl9617c-iptv-v2` + `..._WITH_OMCPROXY` + `rtl9617c-iptv-msd` | IPTV 组播转单播（omcproxy + msd） |
+| `luci-app-rtl9617c-iptv-v2` + `..._WITH_OMCPROXY` + `rtl9617c-iptv-msd` + `msd_lite` | IPTV 组播转单播（omcproxy + rtl9617c-iptv-msd；`msd_lite` 由上游 iptv-v2 硬依赖带出） |
 
 ### 代理与网络
 
@@ -119,7 +119,7 @@
 | 内核 | `kmod-nft-tproxy`、`kmod-nft-socket`、`kmod-inet-diag`、`kmod-netlink-diag`、`kmod-tun`、`kmod-tcp-bbr`、`kmod-sched-core`、`kmod-sched-cake`、`kmod-crypto-aead`/`chacha20poly1305`/`manager`/`null`、`rpcd-mod-wireguard` |
 | 工具 | `bash`、`coreutils-timeout`/`nohup`、`curl`、`jq`、`yq`、`htop`、`iperf3`、`smartmontools`、`usbutils`、`pciutils`、`ethtool`、`ucode-mod-math`、`luci-app-vlmcsd` + `luci-i18n-vlmcsd-zh-cn`（KMS 激活） |
 | 跑分 | `autocore`、`coremark`（四线程）、`coremark-firstrun` |
-| 关闭 | `luci-app-attendedsysupgrade`、`luci-app-samba4`/`kmod-fs-ksmbd`、`kmod-sound-core`、`kmod-usb-audio`、`luci-app-cpufreq`、`luci-app-omcproxy`（改用 `omcproxy` 本体）、`luci-app-msd_lite`/`msd_lite`、`stuntman-client` |
+| 关闭 | `luci-app-attendedsysupgrade`、`luci-app-samba4`/`kmod-fs-ksmbd`、`kmod-sound-core`、`kmod-usb-audio`、`luci-app-cpufreq`、`luci-app-omcproxy`（改用 `omcproxy` 本体）、`luci-app-msd_lite`（后端 `msd_lite` 随 IPTV v2 依赖启用）、`stuntman-client` |
 
 发布前由 `Scripts/RTL9617C.sh verify` + `tests/rtl9617c/verify.sh` 校验：AutoCore、BTF、Wi-Fi/WFO/DPI 模块、插件清单、分时限速规则、`sha256sums` 与 ITB 设备名。
 

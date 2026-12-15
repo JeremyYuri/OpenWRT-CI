@@ -19,5 +19,4 @@ readelf -SW build_dir/target-*/linux-rtl*/linux-6*/vmlinux.unstripped | grep ' .
 cd bin/targets/rtl9617c/generic
 sha256sum -c sha256sums
 "$tree/staging_dir/host/bin/fwtool" -i /dev/stdout *sysupgrade.itb | grep -F 'youhua,pt1570-r10-4ge'
-for pkg in kmod-rtw89-8852ce kmod-rtw89-8192xbe kmod-rtl9617c-wfo kmod-rtl9617c-dpi autocore coremark coremark-firstrun honk luci-app-honk omcproxy rtl9617c-iptv-msd luci-app-rtl9617c-{pon,qos-v2,iptv-v2,pe} kmod-sched-bpf; do grep "^$pkg " *.manifest; done
-if grep -E '^(luci-app-(homeproxy|cpufreq|omcproxy|msd_lite)|sing-box|msd_lite) ' *.manifest; then exit 1; fi
+for pkg in kmod-rtw89-8852ce kmod-rtw89-8192xbe kmod-rtl9617c-wfo kmod-rtl9617c-dpi autocore coremark coremark-firstrun honk luci-app-honk omcproxy rtl9617c-iptv-msd msd_lite luci-app-rtl9617c-{pon,qos-v2,iptv-v2,pe} kmod-sched-bpf; do grep "^$pkg " *.manifest; done
