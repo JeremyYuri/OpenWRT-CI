@@ -44,3 +44,14 @@ FIX "natmapt" "$PACKAGE_PATH/luci-app-natmapt" sed -i "s/network/services/g" \
 
 # ZCAM 占用统计（DIAG_SUMMARY 中的 zcam=%u/%u）已由上游 ZWRT next 的 737 补丁自带，
 # 原 998-net-zx279133-diag-summary-zcam.patch 与 737 重复会导致 hunk 冲突，故已移除。
+
+# 为 ZTE Linux 7.3 内核启用 NF_CONNTRACK_CHAIN_EVENTS，避免 ctnetlink 独占事件槽位导致 nft_fullcone 主动 GC 失效
+ZTE_CHAIN_PATCH="${GITHUB_WORKSPACE:-$HOME/github/OpenWRT-CI}/Patches/zte/952-net-conntrack-events-support-multiple-registrant.patch"
+if [ -d "./target/linux/zte/patches-7.3" ] && [ -f "$ZTE_CHAIN_PATCH" ]; then
+	cp -f "$ZTE_CHAIN_PATCH" ./target/linux/zte/patches-7.3/
+	ZTE_KCFG="./target/linux/zte/zx279133/config-7.3"
+	if [ -f "$ZTE_KCFG" ] && ! grep -q "^CONFIG_NF_CONNTRACK_CHAIN_EVENTS=" "$ZTE_KCFG"; then
+		sed -i "/^CONFIG_NF_CONNTRACK_EVENTS=y$/a CONFIG_NF_CONNTRACK_CHAIN_EVENTS=y" "$ZTE_KCFG"
+	fi
+	echo "zte nf_conntrack_chain_events patch applied!"
+fi
