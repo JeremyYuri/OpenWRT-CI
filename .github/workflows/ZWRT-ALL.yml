@@ -90,3 +90,34 @@ jobs:
       WRT_TEST: ${{inputs.TEST || false}}
       #通用插件配置（ZWRT 专用）
       WRT_GENERAL_FILE: GENERAL-ZWRT
+
+  config-f7005mv3:
+    name: ZWRT-ZX279133-F7005MV3
+
+    #调用公用编译核心WRT-CORE.yml
+    uses: ./.github/workflows/WRT-CORE.yml
+    with:
+      #编译配置（ZTE ZXHN F7005MV3，插件集中在 GENERAL-ZWRT.txt）
+      WRT_CONFIG: ZWRT-ZX279133-F7005MV3
+      #默认主题
+      WRT_THEME: vantage
+      #默认主机名
+      WRT_NAME: ZWRT
+      #默认WIFI名称（有线/占位）
+      WRT_SSID: ZWRT
+      #默认WIFI密码
+      WRT_WORD: 12345678
+      #默认地址
+      WRT_IP: 192.168.1.1
+      #默认密码，仅作提示，修改无用
+      WRT_PW: 无
+      #源码分支
+      WRT_BRANCH: next
+      #源码名称
+      WRT_SOURCE: fxfall/ZWRT
+      #插件调整
+      WRT_PACKAGE: ${{inputs.PACKAGE}}
+      #仅输出配置文件
+      WRT_TEST: ${{inputs.TEST || false}}
+      #通用插件配置（ZWRT 专用）
+      WRT_GENERAL_FILE: GENERAL-ZWRT
