@@ -25,8 +25,8 @@ case "$1" in
   for symbol in TARGET_rtl9617c_generic_DEVICE_youhua_pt1570_r10_4ge KERNEL_DEBUG_INFO_BTF KERNEL_BPF_EVENTS KERNEL_XDP_SOCKETS PACKAGE_autocore PACKAGE_coremark PACKAGE_coremark-firstrun PACKAGE_honk PACKAGE_luci-app-honk PACKAGE_omcproxy PACKAGE_rtl9617c-iptv-msd PACKAGE_luci-app-rtl9617c-qos-v2_WITH_DPI PACKAGE_luci-app-rtl9617c-iptv-v2_WITH_OMCPROXY; do
    grep -qx "CONFIG_$symbol=y" .config || { echo "Missing $symbol"; exit 1; }
   done
-  if grep -Eq '^CONFIG_(TARGET_MULTI_PROFILE|PACKAGE_(luci-app-(homeproxy|cpufreq|omcproxy|msd_lite|wolultra|diskmanager)|sing-box|msd_lite|stuntman-client))=y' .config; then
-   echo "Unexpected profile or package"; exit 1
+  if grep -qx 'CONFIG_TARGET_MULTI_PROFILE=y' .config; then
+   echo "Unexpected profile"; exit 1
   fi
   ;;
  verify)

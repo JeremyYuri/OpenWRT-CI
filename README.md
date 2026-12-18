@@ -44,7 +44,7 @@ RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`）
 | 跑分 | `coremark` + `coremark-firstrun`（首次启动跑一次，结果进首页「型号」） |
 
 - 所有插件都来自源码树自带或官方 feeds（`immortalwrt/luci`、`immortalwrt/packages`、各自的平台 feed）。`Scripts/Packages.sh` 只保留两个平台需要的上游条目（每次构建克隆到 `./package`：vantage 主题、honk、mini-diskmanager、diskman、natmapt/stuntman、lumen），不再保留「克隆备用」的聚合仓库；临时加插件用工作流的 `PACKAGE` 参数。
-- 明确不编译：`samba4`（含 `kmod-fs-ksmbd`）、`attendedsysupgrade`（`Settings.sh` 还会从 feeds 的 luci collections 里删掉该项）、`homeproxy` / `sing-box`、`msd_lite`。
+- 明确不编译：`samba4`（含 `kmod-fs-ksmbd`）、`attendedsysupgrade`（`Settings.sh` 还会从 feeds 的 luci collections 里删掉该项）、`homeproxy` / `sing-box`、`luci-app-msd_lite`（RTL9617C 的 IPTV v2 会硬依赖带出 `msd_lite` 本体，但不启用其 LuCI 界面）。
 
 # 目录说明
 
