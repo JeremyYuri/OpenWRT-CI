@@ -44,6 +44,10 @@ on:
       WRT_GENERAL_FILE:
         required: true
         type: string
+      WRT_RELEASE:
+        required: false
+        default: true
+        type: boolean
 
 env:
   GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
@@ -60,6 +64,7 @@ env:
   WRT_PACKAGE: ${{inputs.WRT_PACKAGE}}
   WRT_TEST: ${{inputs.WRT_TEST}}
   WRT_GENERAL_FILE: ${{inputs.WRT_GENERAL_FILE}}
+  WRT_RELEASE: ${{inputs.WRT_RELEASE}}
 
 jobs:
   core:
@@ -312,6 +317,7 @@ jobs:
           fi
 
       - name: Release Firmware
+        if: ${{ inputs.WRT_RELEASE }}
         uses: softprops/action-gh-release@master
         with:
           tag_name: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
@@ -336,6 +342,14 @@ jobs:
 
             内核版本：${{env.WRT_KVER}}
             插件列表：${{env.WRT_LIST}}
+
+      - name: Upload Firmware Artifact
+        if: ${{ !inputs.WRT_RELEASE }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware-${{env.WRT_CONFIG}}
+          path: ./wrt/upload/*.*
+          retention-days: 3
 
   cache-rollover:
     name: Roll cache generations

@@ -38,13 +38,6 @@ FIX "theme-vantage" "$PACKAGE_PATH/luci-theme-vantage" sed -i \
 	-e '/^\/\* progress bars: thin track/,$ { /^\.cbi-progressbar::before {/,/^}/ { s/^[[:space:]]*font: 500 var(--fs-micro)\/1\.2 var(--mono);/\tfont: inherit; line-height: normal;/; } }' \
 	"$PACKAGE_PATH/luci-theme-vantage/luci-theme-vantage/htdocs/luci-static/vantage/vantage.css"
 
-#去掉平台强制 select 的 WireGuard 包，使配置中的 =n 生效（无需异地组网）
-FIX "no-wireguard" "./target/linux/zte/image/Config.in" sed -i \
-	-e '/select PACKAGE_kmod-wireguard[[:space:]]*$/d' \
-	-e '/select PACKAGE_wireguard-tools[[:space:]]*$/d' \
-	-e '/select PACKAGE_luci-proto-wireguard if PACKAGE_luci-mod-admin-full[[:space:]]*$/d' \
-	./target/linux/zte/image/Config.in
-
 # ZCAM 占用统计（DIAG_SUMMARY 中的 zcam=%u/%u）已由上游 ZWRT next 的 737 补丁自带，
 # 原 998-net-zx279133-diag-summary-zcam.patch 与 737 重复会导致 hunk 冲突，故已移除。
 

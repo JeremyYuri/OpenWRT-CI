@@ -41,7 +41,7 @@ jobs:
       WRT_THEME: maofan
       #默认主机名
       WRT_NAME: ZWRT
-      #默认WIFI名称（SG350H 无无线，仅占位）
+      #默认WIFI名称
       WRT_SSID: ZWRT
       #默认WIFI密码
       WRT_WORD: 12345678
@@ -59,6 +59,8 @@ jobs:
       WRT_TEST: ${{inputs.TEST || false}}
       #通用插件配置（ZWRT 专用）
       WRT_GENERAL_FILE: GENERAL-ZWRT
+      #不单独发布，由 release 作业合并发布
+      WRT_RELEASE: false
 
   config-hx5-fm1pro:
     name: ZWRT-ZX279133-HX5-FM1Pro
@@ -90,3 +92,46 @@ jobs:
       WRT_TEST: ${{inputs.TEST || false}}
       #通用插件配置（ZWRT 专用）
       WRT_GENERAL_FILE: GENERAL-ZWRT
+      #不单独发布，由 release 作业合并发布
+      WRT_RELEASE: false
+
+  release:
+    name: ZWRT-ZX279133 / Merged Release
+    needs: [config, config-hx5-fm1pro]
+    if: ${{ needs.config.result == 'success' && needs.config-hx5-fm1pro.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download Firmware Artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: firmware-*
+          path: firmware
+          merge-multiple: true
+
+      - name: Set Release Date
+        run: echo "WRT_DATE=$(TZ=Asia/Shanghai date +'%y.%m.%d-%H.%M.%S')" >> "$GITHUB_ENV"
+
+      - name: List Release Files
+        run: ls -lh firmware
+
+      - name: Release Firmware
+        uses: softprops/action-gh-release@master
+        with:
+          tag_name: ZWRT-ZX279133-fxfall-next-${{env.WRT_DATE}}
+          files: firmware/*.*
+          body: |
+            双机型合并固件：ZTE ZXHN G7615 与 ZTE ZXHN HX5-FM1Pro。
+            请按机型选择文件名：zte_g7615-* 用于 G7615，zte_hx5_fm1pro-* 用于 HX5-FM1Pro。
+            刷机前请核对设备型号，切勿刷错机型。
+
+            源码：https://github.com/fxfall/ZWRT.git
+            分支：next
+            提交：${{ github.sha }}
+
+            配置：ZWRT-ZX279133 + ZWRT-ZX279133-HX5-FM1Pro（插件：GENERAL-ZWRT）
+            平台：zte / zx279133
+
+            登录地址：192.168.6.1
+            登录密码：无
+            无线名称：ZWRT
+            无线密码：12345678
