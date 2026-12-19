@@ -38,7 +38,7 @@ jobs:
       #编译配置（机型配置，插件集中在 GENERAL-ZWRT.txt）
       WRT_CONFIG: ZWRT-ZX279133
       #默认主题
-      WRT_THEME: vantage
+      WRT_THEME: maofan
       #默认主机名
       WRT_NAME: ZWRT
       #默认WIFI名称（SG350H 无无线，仅占位）
@@ -69,7 +69,7 @@ jobs:
       #编译配置（Skyworth SK-D840N，插件集中在 GENERAL-ZWRT.txt）
       WRT_CONFIG: ZWRT-ZX279133-D840N
       #默认主题
-      WRT_THEME: vantage
+      WRT_THEME: maofan
       #默认主机名
       WRT_NAME: ZWRT
       #默认WIFI名称（有线/占位）
@@ -100,7 +100,7 @@ jobs:
       #编译配置（ZTE ZXHN F7005MV3，插件集中在 GENERAL-ZWRT.txt）
       WRT_CONFIG: ZWRT-ZX279133-F7005MV3
       #默认主题
-      WRT_THEME: vantage
+      WRT_THEME: maofan
       #默认主机名
       WRT_NAME: ZWRT
       #默认WIFI名称（有线/占位）
