@@ -18,15 +18,19 @@ CONFIG_PACKAGE_luci-app-zte-iptv=y
 CONFIG_PACKAGE_luci-app-zte-pon=y
 CONFIG_PACKAGE_luci-app-zte-sqm=y
 CONFIG_PACKAGE_luci-proto-wireguard=y
-#主题（vantage 为默认，保留 Bootstrap 兜底，关闭其余多余主题）
+#主题（maofan 为默认，保留 Bootstrap 兜底，关闭其余多余主题）
 CONFIG_PACKAGE_luci-theme-bootstrap=y
-CONFIG_PACKAGE_luci-theme-vantage=y
-CONFIG_PACKAGE_luci-app-vantage=y
-CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-vantage-theme-zh-cn=y
+CONFIG_PACKAGE_luci-theme-maofan=y
+CONFIG_PACKAGE_luci-app-maofan=y
+CONFIG_PACKAGE_maofan-data=y
+CONFIG_PACKAGE_maofan-stun=y
 CONFIG_PACKAGE_luci-theme-design=n
 CONFIG_PACKAGE_luci-theme-aerowrt=n
 CONFIG_PACKAGE_luci-theme-argon=n
+CONFIG_PACKAGE_luci-theme-vantage=n
+CONFIG_PACKAGE_luci-app-vantage=n
+CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=n
+CONFIG_PACKAGE_luci-i18n-vantage-theme-zh-cn=n
 #删除插件
 CONFIG_PACKAGE_luci-app-honk=n
 CONFIG_PACKAGE_honk=n
