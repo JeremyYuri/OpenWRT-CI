@@ -49,7 +49,12 @@ UPDATE_PACKAGE() {
 # 只保留 ZWRT / RTL9617C 两个平台需要的条目。主题、openclash、mosdns、qbittorrent
 # 以及 sirpdboy / LianXia233 系列等「克隆备用」条目已随 IPQ/PONWRT 归档删除；
 # 临时需要某个插件时用工作流的 PACKAGE 输入框追加 feeds 里已有的包名，不要为此恢复这些仓库。
-UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
+# MaoFan 主题套件（官方仓库：主题 + 仪表盘应用 + 数据后端 + STUN 探测）
+MAOFAN_TMP="$(mktemp -d)"
+git clone --depth=1 --single-branch --branch main "https://github.com/huladabang/luci-theme-maofan.git" "$MAOFAN_TMP"
+mkdir -p ./package
+cp -rf "$MAOFAN_TMP"/packages/luci-theme-maofan "$MAOFAN_TMP"/packages/luci-app-maofan "$MAOFAN_TMP"/packages/maofan-data "$MAOFAN_TMP"/packages/maofan-stun ./package/
+rm -rf "$MAOFAN_TMP"
 UPDATE_PACKAGE "honk" "kenzok8/openwrt-honk" "main" "" "luci-app-honk"
 
 #磁盘管理：ZWRT 用 4IceG 上游原版（luci-app-mini-diskmanager），RTL9617C 用 sbwml/luci-app-diskman
