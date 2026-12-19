@@ -77,6 +77,9 @@ UPDATE_PACKAGE "natmapt" "zhoufla/openwrt-natmapt" "master"
 UPDATE_PACKAGE "stuntman" "muink/openwrt-stuntman" "master"
 UPDATE_PACKAGE "luci-app-natmapt" "zhoufla/luci-app-natmapt" "master"
 
+# hosts 订阅源管理（第三方包，自带 LuCI 页面，依赖 curl / ca-bundle / luci-base / luci-compat）
+UPDATE_PACKAGE "hostupdater" "GxxkX/hostupdater" "main"
+
 #引入私有扩展脚本
 if [ -f "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh" ]; then
 	source "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh"
