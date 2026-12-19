@@ -4,6 +4,8 @@
 
 # 默认 LAN IP 固定为 192.168.6.1（覆盖工作流 WRT_IP）
 WRT_IP="192.168.6.1"
+# 默认主题固定为 maofan（覆盖工作流 WRT_THEME）
+WRT_THEME="maofan"
 
 #移除luci-app-attendedsysupgrade
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "/attendedsysupgrade/d" {} +
@@ -34,6 +36,20 @@ echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
 #主题配套应用（vantage 有 luci-app-vantage 仪表盘；luci-app-vantage-config 不存在时 defconfig 自动忽略）
 echo "CONFIG_PACKAGE_luci-app-$WRT_THEME=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-app-$WRT_THEME-config=y" >> ./.config
+
+# MaoFan 主题套件：数据后端与 STUN 探测组件 + 首次启动默认启用该主题
+if [ "$WRT_THEME" = "maofan" ]; then
+	echo "CONFIG_PACKAGE_maofan-data=y" >> ./.config
+	echo "CONFIG_PACKAGE_maofan-stun=y" >> ./.config
+	mkdir -p ./files/etc/uci-defaults
+	cat <<'MAOFAN_THEME_EOF' > ./files/etc/uci-defaults/99-luci-theme-maofan
+#!/bin/sh
+uci -q set luci.main.mediaurlbase='/luci-static/maofan'
+uci commit luci
+exit 0
+MAOFAN_THEME_EOF
+	chmod 0755 ./files/etc/uci-defaults/99-luci-theme-maofan
+fi
 
 #引入私有扩展配置
 if [ -f "$GITHUB_WORKSPACE/Config/PRIVATE.txt" ]; then
