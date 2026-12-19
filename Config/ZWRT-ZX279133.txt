@@ -1,5 +1,0 @@
-#设备平台
-CONFIG_TARGET_zte=y
-CONFIG_TARGET_zte_zx279133=y
-#设备列表
-CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615=y

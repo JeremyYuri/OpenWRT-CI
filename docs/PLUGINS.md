@@ -162,7 +162,7 @@ CONFIG_PACKAGE_luci-app-ddns=y
 
 | 工作流 | 平台配置 | 源码 |
 |---|---|---|
-| ZWRT-ALL | ZWRT-ZX279133 | `fxfall/ZWRT` 分支 `next` |
+| ZWRT-ALL | ZWRT-ZX279132 | `fxfall/ZWRT` 分支 `next` |
 | RTL9617C-ALL | RTL9617C-PT1570R10-4GE | `crysister/rtl9617c-immortalwrt` 分支 `master` |
 
 `Auto-Clean` 只保留最近 1 个 Release（`releases_keep_latest: 1`），被删版本对应的

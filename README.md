@@ -26,7 +26,7 @@ RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`）
 
 | 平台 | 机型配置 | 通用配置 | 额外追加 |
 |---|---|---|---|
-| ZWRT | `Config/ZWRT-ZX279133.txt` | `Config/GENERAL-ZWRT.txt` | — |
+| ZWRT | `Config/ZWRT-ZX279132.txt` | `Config/GENERAL-ZWRT.txt` | — |
 | RTL9617C | `Config/RTL9617C-PT1570R10-4GE.txt` | `Config/GENERAL-RTL9617C.txt` | `Config/HONK.txt`（honk + 内核 BTF/BPF/XDP） |
 
 # 插件说明

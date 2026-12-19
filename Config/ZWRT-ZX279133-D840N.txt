@@ -1,5 +1,5 @@
 #设备平台
 CONFIG_TARGET_zte=y
 CONFIG_TARGET_zte_zx279133=y
-#设备列表（SK-D840N；原 ZWRT-ZX279133.txt 保留给 SG350H）
+#设备列表（SK-D840N；原 ZWRT-ZX279132.txt 用于 G7615）
 CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d840n=y

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 zhoufla
 
-#CI项目：ZWRT（ZTE ZX279133 平台，fxfall/ZWRT next 分支 / ZWRT Next v3.0，Linux 7.3 + NPU/SEC 硬件加速）
+#CI项目：ZWRT（ZTE ZX279132/ZX279133 平台，fxfall/ZWRT next 分支 / ZWRT Next v3.0，Linux 7.3 + NPU/SEC 硬件加速）
+#说明：固件文件名中的 zx279133 是上游 target 子目标名（ZX279132/ZX279133 家族共用），不可更改；配置与 Release 名称使用 ZX279132。
 name: ZWRT-ALL
 
 #CI计划
@@ -30,13 +31,13 @@ permissions: write-all
 #CI任务
 jobs:
   config:
-    name: ZWRT-ZX279133
+    name: ZWRT-ZX279132
 
     #调用公用编译核心WRT-CORE.yml
     uses: ./.github/workflows/WRT-CORE.yml
     with:
       #编译配置（机型配置，插件集中在 GENERAL-ZWRT.txt）
-      WRT_CONFIG: ZWRT-ZX279133
+      WRT_CONFIG: ZWRT-ZX279132
       #默认主题
       WRT_THEME: maofan
       #默认主机名
@@ -63,13 +64,13 @@ jobs:
       WRT_RELEASE: false
 
   config-hx5-fm1pro:
-    name: ZWRT-ZX279133-HX5-FM1Pro
+    name: ZWRT-ZX279132-HX5-FM1Pro
 
     #调用公用编译核心WRT-CORE.yml
     uses: ./.github/workflows/WRT-CORE.yml
     with:
       #编译配置（机型配置，插件集中在 GENERAL-ZWRT.txt）
-      WRT_CONFIG: ZWRT-ZX279133-HX5-FM1Pro
+      WRT_CONFIG: ZWRT-ZX279132-HX5-FM1Pro
       #默认主题
       WRT_THEME: maofan
       #默认主机名
@@ -96,7 +97,7 @@ jobs:
       WRT_RELEASE: false
 
   release:
-    name: ZWRT-ZX279133 / Merged Release
+    name: ZWRT-ZX279132 / Merged Release
     needs: [config, config-hx5-fm1pro]
     if: ${{ needs.config.result == 'success' && needs.config-hx5-fm1pro.result == 'success' }}
     runs-on: ubuntu-24.04
@@ -117,7 +118,7 @@ jobs:
       - name: Release Firmware
         uses: softprops/action-gh-release@master
         with:
-          tag_name: ZWRT-ZX279133-fxfall-next-${{env.WRT_DATE}}
+          tag_name: ZWRT-ZX279132-fxfall-next-${{env.WRT_DATE}}
           files: firmware/*.*
           body: |
             双机型合并固件：ZTE ZXHN G7615 与 ZTE ZXHN HX5-FM1Pro。
@@ -128,8 +129,8 @@ jobs:
             分支：next
             提交：${{ github.sha }}
 
-            配置：ZWRT-ZX279133 + ZWRT-ZX279133-HX5-FM1Pro（插件：GENERAL-ZWRT）
-            平台：zte / zx279133
+            配置：ZWRT-ZX279132 + ZWRT-ZX279132-HX5-FM1Pro（插件：GENERAL-ZWRT）
+            平台：zte / zx279133（上游子目标，G7615 与 HX5-FM1Pro 实际 CPU 为 ZX279132）
 
             登录地址：192.168.6.1
             登录密码：无
