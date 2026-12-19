@@ -72,11 +72,6 @@ else
 echo "luci-app-lumen: provided by source tree, skipped"
 fi
 
-# 内网穿透：natmapt + Telegram 通知脚本（同一 Makefile 内定义）+ stuntman-client（STUN）
-UPDATE_PACKAGE "natmapt" "zhoufla/openwrt-natmapt" "master"
-UPDATE_PACKAGE "stuntman" "muink/openwrt-stuntman" "master"
-UPDATE_PACKAGE "luci-app-natmapt" "zhoufla/luci-app-natmapt" "master"
-
 # hosts 订阅源管理（第三方包，自带 LuCI 页面，依赖 curl / ca-bundle / luci-base / luci-compat）
 UPDATE_PACKAGE "hostupdater" "GxxkX/hostupdater" "main"
 
