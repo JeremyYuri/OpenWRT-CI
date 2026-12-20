@@ -87,4 +87,16 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 net.netfilter.nf_conntrack_acct=0
 net.netfilter.nf_flowtable_udp_timeout=30
 ZWRT_SYSCTL_EOF
+
+	# IPTV 方案2：保留 zte-iptv-omcproxy，单播转 HTTP 由 rtp2httpd 负责；默认禁用 zte-iptv-msd（luci-app-zte-iptv 依赖仍需编入）
+	mkdir -p ./files/etc/uci-defaults
+	cat <<'IPTV_MSD_OFF_EOF' > ./files/etc/uci-defaults/98-zte-iptv-msd-off
+#!/bin/sh
+# 方案2：禁用 zte-iptv-msd 单播服务，由 rtp2httpd 接管（保留 omcproxy 与 luci-app-zte-iptv 专网配置）
+uci -q set zte_msd.main.enabled='0'
+uci -q commit zte_msd
+[ -x /etc/init.d/zte-iptv-msd ] && /etc/init.d/zte-iptv-msd disable >/dev/null 2>&1
+exit 0
+IPTV_MSD_OFF_EOF
+	chmod 0755 ./files/etc/uci-defaults/98-zte-iptv-msd-off
 fi
