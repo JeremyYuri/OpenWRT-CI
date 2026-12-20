@@ -2,7 +2,7 @@
 
 自用云编译项目，每周一北京时间 5:21 自动编译并发布 Release。**只保留以下两个平台**：
 
-- **ZTE ZX279133**（[ZWRT-ALL](.github/workflows/ZWRT-ALL.yml)）：[fxfall/ZWRT](https://github.com/fxfall/ZWRT) `next`（ZWRT Next v3.0 测试分支，未来取代 `master`；Linux 7.3，四分区 ZFP 微码 + NPU flowtable + BTTL SEC 硬件加速 + 内核 BTF）
+- **ZTE ZX279132/ZX279133**（[ZWRT-ALL](.github/workflows/ZWRT-ALL.yml)）：[fxfall/ZWRT](https://github.com/fxfall/ZWRT) `next`（ZWRT Next v3.0 测试分支，Linux 7.3，四分区 ZFP 微码 + NPU flowtable + BTTL SEC 硬件加速 + 内核 BTF）。一次编译 **G7615 与 HX5-FM1Pro 两个机型**，合并为一个 Release 发布
 - **Realtek RTL9617C**（[RTL9617C-ALL](.github/workflows/RTL9617C-ALL.yml)）：[crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt) `master`（友华 PT1570-R10 4GE，Linux 6.18，APK，PON/PE/QoS-v2/IPTV-v2）
 
 项目最初从 [VIKINGYFY/OpenWRT-CI](https://github.com/VIKINGYFY/OpenWRT-CI) 起步（MIT，署名保留在 `LICENSE`），现已独立维护：**与上游不再保持 fork 关系，也不再同步上游**，工作流与脚本按本项目两个平台的需要自行裁剪。
@@ -17,16 +17,19 @@ IPQ60XX/IPQ807X（`QCA-ALL`、`LIBWRT-ALL`）、Airoha AN7581/AN7583（`PONWRT-A
 
 | 工作流 | 平台 | 机型 | 产物 |
 |---|---|---|---|
-| ZWRT-ALL | ZTE ZX279133 | STAR SG350H（`star_sg350h`，10G PON 光猫） | `squashfs-sysupgrade.bin` + `initramfs.itb` |
+| ZWRT-ALL | ZTE ZX279132/ZX279133 | ZTE ZXHN G7615（`zte_g7615`）、ZTE ZXHN HX5-FM1Pro（`zte_hx5_fm1pro`） | 每机型 `squashfs-sysupgrade.bin` + `initramfs.itb`，两机型合并为一个 Release（共 10 个文件：2 份 `Config`、`manifest`、`rootfs`、`sysupgrade`、`initramfs`） |
 | RTL9617C-ALL | Realtek RTL9617C | 友华 PT1570-R10 4GE（`youhua_pt1570_r10_4ge`） | `squashfs-sysupgrade.itb` + `initramfs-recovery.itb` |
 
-RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`），否则 `wpad-mbedtls`、`kmod-rtw89-*`、`kmod-rtl9617c-wfo` 会保持 `=m` 不打进 rootfs。构建后由 `Scripts/RTL9617C.sh` 校验并产出 `rtl9617c-verification.txt` 随固件发布，细节见 [docs/RTL9617C.md](docs/RTL9617C.md)。
+- ZWRT 固件文件名中的 `zx279133` 是上游 target 子目标名（ZX279132/ZX279133 家族共用），不可更改；CI 的配置名、作业名与 Release 标签统一使用 `ZX279132`。
+- 仅编译 G7615 与 HX5-FM1Pro；D840N、F7005MV3 的编译作业已移除（对应配置文件仅作存档保留）。
+- HX5-FM1Pro 首次刷机请遵循上游文档，不要直接用原厂网页升级；G7615 可在 ZWRT 上正常 sysupgrade。
+- RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`），否则 `wpad-mbedtls`、`kmod-rtw89-*`、`kmod-rtl9617c-wfo` 会保持 `=m` 不打进 rootfs。构建后由 `Scripts/RTL9617C.sh` 校验并产出 `rtl9617c-verification.txt` 随固件发布，细节见 [docs/RTL9617C.md](docs/RTL9617C.md)。
 
 两个平台的配置都按「机型配置 + 平台通用配置」拆分维护，通用文件由 `WRT_GENERAL_FILE` 指定：
 
 | 平台 | 机型配置 | 通用配置 | 额外追加 |
 |---|---|---|---|
-| ZWRT | `Config/ZWRT-ZX279132.txt` | `Config/GENERAL-ZWRT.txt` | — |
+| ZWRT | `Config/ZWRT-ZX279132.txt`（G7615）、`Config/ZWRT-ZX279132-HX5-FM1Pro.txt`（HX5-FM1Pro） | `Config/GENERAL-ZWRT.txt` | — |
 | RTL9617C | `Config/RTL9617C-PT1570R10-4GE.txt` | `Config/GENERAL-RTL9617C.txt` | `Config/HONK.txt`（honk + 内核 BTF/BPF/XDP） |
 
 # 插件说明
@@ -36,25 +39,29 @@ RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`）
 | 分类 | 插件 |
 |---|---|
 | 代理 | ZWRT：`luci-app-prism`（源码树自带，对接 mihomo-zte / sing-box-zte，BTTL SEC 硬件加解密）；RTL9617C：`honk` + `luci-app-honk` |
-| 内网穿透 | `luci-app-natmapt`（zhoufla fork）+ `natmapt-notify-script-telegram`（端口变更 Telegram 通知）+ `stuntman-client` |
-| 网络 | `luci-app-lumen`（DDNS/证书/反代/端口中继）、`luci-app-upnp`（RTL9617C）、`luci-app-wol`（RTL9617C）、`luci-app-zerotier`、`luci-proto-wireguard` |
+| IPTV / 组播 | ZWRT（方案 2）：`luci-app-zte-iptv`（专网/VLAN/桥接配置）+ `zte-iptv-omcproxy`（fw4 组播代理）+ `rtp2httpd`（含 `luci-app-rtp2httpd`、中文包，负责单播转 HTTP 与浏览器播放），`zte-iptv-msd` 仅作为 `luci-app-zte-iptv` 依赖编入、默认禁用；RTL9617C：`luci-app-rtl9617c-iptv-v2` + `rtl9617c-iptv-msd` + `omcproxy` + `msd_lite` |
+| ZTE 自研 / 优化 | `luci-app-zte-audit` + `zte-audit`（NPU L7 行为审计）、`luci-app-fwupdate` + `fwupdate`（固件更新检测）、`mcfast`（eBPF 组播快速转发）、`luci-app-lumen`（纯 C 轻量 DDNS/证书/反代）、`luci-app-zte-pon`（PON 状态/光功率/OMCI）、`luci-app-zte-sqm` + `sqm-npu-policy`（NPU 硬件 SQM / PCDN 高上传告警）、`luci-app-npu`（NPU 状态页） |
+| 网络 | ZWRT：`luci-proto-wireguard` + `wireguard-tools` + `rpcd-mod-wireguard`（`kmod-zte-fnoffload` 的 NPU 转发依赖 `kmod-wireguard`，保留完整支持）；RTL9617C：`luci-app-upnp`、`luci-app-wol`、`luci-app-zerotier`、`luci-proto-wireguard` |
+| 内网穿透 | 仅 RTL9617C 保留 `luci-app-natmapt` + `natmapt-notify-script-telegram`；ZWRT 已移除全部穿透/异地组网包（ZeroTier、NATMap、STUN 等） |
 | 存储 / 共享 | ZWRT：`luci-app-mini-diskmanager`（4IceG 上游原版）；RTL9617C：`luci-app-diskman`（sbwml）+ `automount` |
-| 设备维护 | `luci-app-autoreboot`、`luci-app-cpufreq`（ZWRT）、`luci-app-uhttpd`、`luci-app-vlmcsd`（KMS 激活）、`luci-app-npu`（ZWRT，状态 → NPU 加速） |
-| 界面 | `luci-theme-vantage` + `luci-app-vantage`（网络仪表盘）、简体中文语言包 |
-| 跑分 | `coremark` + `coremark-firstrun`（首次启动跑一次，结果进首页「型号」） |
+| 设备维护 | `luci-app-autoreboot`、`luci-app-cpufreq`（ZWRT）、`luci-app-uhttpd`、`luci-app-package-manager`（ZWRT）、`luci-app-vlmcsd` + `vlmcsd`（KMS 激活）、`hostupdater`（多源 hosts 订阅管理，GxxkX 上游） |
+| 界面 | ZWRT：`luci-theme-maofan` + `luci-app-maofan` + `maofan-data` + `maofan-stun`，保留 `luci-theme-bootstrap` 兜底，关闭 `design`、`aerowrt`、`argon`、`vantage`；简体中文语言包 |
+| 跑分 | `coremark`（O3 + 四线程）+ `coremark-firstrun`（首次启动跑一次，结果进首页「型号」） |
 
-- 所有插件都来自源码树自带或官方 feeds（`immortalwrt/luci`、`immortalwrt/packages`、各自的平台 feed）。`Scripts/Packages.sh` 只保留两个平台需要的上游条目（每次构建克隆到 `./package`：vantage 主题、honk、mini-diskmanager、diskman、natmapt/stuntman、lumen），不再保留「克隆备用」的聚合仓库；临时加插件用工作流的 `PACKAGE` 参数。
-- 明确不编译：`samba4`（含 `kmod-fs-ksmbd`）、`attendedsysupgrade`（`Settings.sh` 还会从 feeds 的 luci collections 里删掉该项）、`homeproxy` / `sing-box`、`luci-app-msd_lite`（RTL9617C 的 IPTV v2 会硬依赖带出 `msd_lite` 本体，但不启用其 LuCI 界面）。
+- 插件来源：源码树自带、官方 feeds（`immortalwrt/luci`、`immortalwrt/packages` 等），以及 `Scripts/Packages.sh` 拉取的第三方仓库（maofan 主题套件、`hostupdater`、`honk`、`mini-diskmanager`、`diskman`、`lumen`）。不再保留「克隆备用」的聚合仓库；临时加插件用工作流的 `PACKAGE` 参数。
+- ZWRT 明确关闭：`luci-app-honk`/`honk`、`luci-app-flowproxy`、`dae`、`luci-app-zerotier`、`luci-app-natmapt`/`natmapt`、`stuntman-client`、`luci-app-msd_lite`/`msd_lite`、`luci-theme-design/aerowrt/argon/vantage`、`luci-app-vantage`、`luci-app-attendedsysupgrade`、`luci-app-wol`、`luci-app-samba4`/`kmod-fs-ksmbd`。
+- 通用关闭：`samba4`（含 `kmod-fs-ksmbd`）、`attendedsysupgrade`（`Settings.sh` 还会从 feeds 的 luci collections 里删掉该项）、`homeproxy` / `sing-box`。
+- ZWRT 的 `zte-iptv-msd` 开机自启由 `Scripts/Settings.sh` 写入的 `/etc/uci-defaults/98-zte-iptv-msd-off` 关闭，单播转发统一由 `rtp2httpd` 承担。
 
 # 目录说明
 
 | 目录 | 内容 |
 |---|---|
-| `.github/workflows` | CI 工作流（`WRT-CORE` 为公用编译核心；两个平台工作流提供 `TEST` 配置校验） |
+| `.github/workflows` | CI 工作流（`WRT-CORE` 为公用编译核心；两个平台工作流提供 `TEST` 配置校验，ZWRT 另含合并发布作业） |
 | `Scripts` | 插件拉取、设置、修补脚本 |
 | `Patches` | 构建时自动应用的补丁：`rtl9617c/`（QoS 分时限速、honk 内置模块） |
 | `CustomPackages` | 源码树缺失时自动补入的本地软件包：`luci-app-npu`、`coremark-firstrun`、`luci-app-3proxy`（备用，两个平台都不选） |
-| `Config` | 两个平台的 .config 配置 |
+| `Config` | 两个平台的 .config 配置（ZWRT 含两份机型配置 + `GENERAL-ZWRT.txt`） |
 | `docs` | 插件清单、RTL9617C 维护说明 |
 | `tests` | RTL9617C 固件产物校验（`verify.sh` + `test.uc`） |
 
@@ -62,9 +69,12 @@ RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`）
 
 | 参数 | ZWRT-ALL | RTL9617C-ALL |
 |---|---|---|
-| 登录地址 | `192.168.1.1` | `192.168.1.1` |
+| 登录地址 | `192.168.6.1` | `192.168.6.1` |
 | 主机名 | `ZWRT` | `PT1570-R10` |
-| 主题 | vantage | vantage |
+| 主题 | `maofan` | `maofan` |
+| 无线 SSID / 密码 | `ZWRT` / `12345678`（G7615 当前 DTS 禁用 Wi-Fi，HX5-FM1Pro 支持 Wi-Fi） | — |
 | 管理员密码 | 无（首次登录自行设置） | 无（首次登录自行设置） |
+
+> `Scripts/Settings.sh` 顶部全局固定了 `WRT_IP=192.168.6.1` 与 `WRT_THEME=maofan`，对所有平台生效，会覆盖工作流里对应的输入值。
 
 [PT1570-R10 4GE 维护说明](docs/RTL9617C.md)
