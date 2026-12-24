@@ -39,6 +39,8 @@ CONFIG_PACKAGE_zmesh-ctl=y
 CONFIG_PACKAGE_luci-app-zmesh=y
 #ZMesh 全量内置 7 个协议模块（EasyMesh / TP-Link TPDS / ZTE OEM / ZML2 / ZMesh-Ext / OWRT ubus / AiMesh）
 CONFIG_ZMESH_BUILD_FULL=y
+#ZMesh 802.11s 无线回程辅助脚本（默认 backhaul_policy='wired' 不启用；仅在 LuCI 选择 802.11s 无线回程时生效）
+CONFIG_PACKAGE_zmesh-backhaul=y
 CONFIG_PACKAGE_luci-app-zte-pon=y
 CONFIG_PACKAGE_luci-app-zte-sqm=y
 #WireGuard（kmod-zte-fnoffload 的 NPU 转发依赖 kmod-wireguard，保留完整支持）
