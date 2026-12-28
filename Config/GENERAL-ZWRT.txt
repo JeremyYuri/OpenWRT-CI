@@ -23,6 +23,8 @@ CONFIG_PACKAGE_luci-app-zte-iptv=y
 CONFIG_PACKAGE_luci-i18n-zte-iptv-zh-cn=y
 CONFIG_PACKAGE_zte-iptv-omcproxy=y
 CONFIG_PACKAGE_zte-iptv-msd=y
+#上海电信 EPG 播放列表与自托管网页播放器（可选扩展；仅启用 zte-iptv-msd 时生效，不改变当前 rtp2httpd 方案）
+CONFIG_PACKAGE_zte-iptv-epg-shanghai=y
 #IPTV 单播转 HTTP（rtp2httpd + LuCI 界面，替代 zte-iptv-msd 运行）
 CONFIG_PACKAGE_rtp2httpd=y
 CONFIG_PACKAGE_luci-app-rtp2httpd=y
