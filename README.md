@@ -20,7 +20,7 @@ IPQ60XX/IPQ807X（`QCA-ALL`、`LIBWRT-ALL`）、Airoha AN7581/AN7583（`PONWRT-A
 | ZWRT-ALL | ZTE ZX279132/ZX279133 | ZTE ZXHN G7615（`zte_g7615`）、ZTE ZXHN HX5-FM1Pro（`zte_hx5_fm1pro`） | 每机型 `squashfs-sysupgrade.bin` + `initramfs.itb`，两机型合并为一个 Release（共 10 个文件：2 份 `Config`、`manifest`、`rootfs`、`sysupgrade`、`initramfs`） |
 | RTL9617C-ALL | Realtek RTL9617C | 友华 PT1570-R10 4GE（`youhua_pt1570_r10_4ge`） | `squashfs-sysupgrade.itb` + `initramfs-recovery.itb` |
 
-- ZWRT 固件文件名中的 `zx279133` 是上游 target 子目标名（ZX279132/ZX279133 家族共用），不可更改；CI 的配置名、作业名与 Release 标签统一使用 `ZX279132`。
+- ZWRT 固件文件名中的 `zx279132` 是上游 target 子目标名（`master` 分支将 ZX279132 与 ZX279133 拆为独立子目标）；G7615 与 HX5-FM1Pro 均使用 `zx279132` 子目标，CI 的配置名、作业名与 Release 标签统一使用 `ZX279132`。
 - 仅编译 G7615 与 HX5-FM1Pro；D840N、F7005MV3 的编译作业已移除（对应配置文件仅作存档保留）。
 - HX5-FM1Pro 首次刷机请遵循上游文档，不要直接用原厂网页升级；G7615 可在 ZWRT 上正常 sysupgrade。
 - RTL9617C 必须保持**单机型单 profile**（勿开 `TARGET_MULTI_PROFILE`），否则 `wpad-mbedtls`、`kmod-rtw89-*`、`kmod-rtl9617c-wfo` 会保持 `=m` 不打进 rootfs。构建后由 `Scripts/RTL9617C.sh` 校验并产出 `rtl9617c-verification.txt` 随固件发布，细节见 [docs/RTL9617C.md](docs/RTL9617C.md)。

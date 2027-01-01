@@ -2,7 +2,7 @@
 # Copyright (C) 2026 zhoufla
 
 #CI项目：ZWRT（ZTE ZX279132/ZX279133 平台，fxfall/ZWRT master 分支 / ZWRT Next v3.0，Linux 7.3 + NPU/SEC 硬件加速）
-#说明：固件文件名中的 zx279133 是上游 target 子目标名（ZX279132/ZX279133 家族共用），不可更改；配置与 Release 名称使用 ZX279132。
+#说明：master 分支将 ZX279132 与 ZX279133 拆分为独立子目标；G7615 与 HX5-FM1Pro 均使用 zx279132 子目标，固件文件名中的 zx279132 由此自动生成；配置与 Release 名称使用 ZX279132。
 name: ZWRT-ALL
 
 #CI计划
@@ -130,7 +130,7 @@ jobs:
             提交：${{ github.sha }}
 
             配置：ZWRT-ZX279132 + ZWRT-ZX279132-HX5-FM1Pro（插件：GENERAL-ZWRT）
-            平台：zte / zx279133（上游子目标，G7615 与 HX5-FM1Pro 实际 CPU 为 ZX279132）
+            平台：zte / zx279132（G7615 与 HX5-FM1Pro 均为 ZX279132 子目标）
 
             登录地址：192.168.6.1
             登录密码：无

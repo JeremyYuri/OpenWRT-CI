@@ -1,7 +1,7 @@
 #设备平台
-#注意：上游 ZWRT 仅定义了 zx279133 一个子目标（ZX279132/ZX279133 家族共用），
-#CONFIG_TARGET_zte_zx279133=y 必须保留，固件文件名中的 zx279133 也由此自动生成。
+#注意：上游 ZWRT master 将 ZX279132 与 ZX279133 拆分为独立子目标；
+#G7615 属于 ZX279132 子目标，固件文件名中的 zx279132 由此自动生成。
 CONFIG_TARGET_zte=y
-CONFIG_TARGET_zte_zx279133=y
+CONFIG_TARGET_zte_zx279132=y
 #设备列表
-CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615=y
+CONFIG_TARGET_zte_zx279132_DEVICE_zte_g7615=y
