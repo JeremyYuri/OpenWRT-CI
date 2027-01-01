@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 zhoufla
 
-#CI项目：ZWRT（ZTE ZX279132/ZX279133 平台，fxfall/ZWRT next 分支 / ZWRT Next v3.0，Linux 7.3 + NPU/SEC 硬件加速）
+#CI项目：ZWRT（ZTE ZX279132/ZX279133 平台，fxfall/ZWRT master 分支 / ZWRT Next v3.0，Linux 7.3 + NPU/SEC 硬件加速）
 #说明：固件文件名中的 zx279133 是上游 target 子目标名（ZX279132/ZX279133 家族共用），不可更改；配置与 Release 名称使用 ZX279132。
 name: ZWRT-ALL
 
@@ -51,7 +51,7 @@ jobs:
       #默认密码，仅作提示，修改无用
       WRT_PW: 无
       #源码分支
-      WRT_BRANCH: next
+      WRT_BRANCH: master
       #源码名称
       WRT_SOURCE: fxfall/ZWRT
       #插件调整
@@ -84,7 +84,7 @@ jobs:
       #默认密码，仅作提示，修改无用
       WRT_PW: 无
       #源码分支
-      WRT_BRANCH: next
+      WRT_BRANCH: master
       #源码名称
       WRT_SOURCE: fxfall/ZWRT
       #插件调整
@@ -118,7 +118,7 @@ jobs:
       - name: Release Firmware
         uses: softprops/action-gh-release@master
         with:
-          tag_name: ZWRT-ZX279132-fxfall-next-${{env.WRT_DATE}}
+          tag_name: ZWRT-ZX279132-fxfall-master-${{env.WRT_DATE}}
           files: firmware/*.*
           body: |
             双机型合并固件：ZTE ZXHN G7615 与 ZTE ZXHN HX5-FM1Pro。
@@ -126,7 +126,7 @@ jobs:
             刷机前请核对设备型号，切勿刷错机型。
 
             源码：https://github.com/fxfall/ZWRT.git
-            分支：next
+            分支：master
             提交：${{ github.sha }}
 
             配置：ZWRT-ZX279132 + ZWRT-ZX279132-HX5-FM1Pro（插件：GENERAL-ZWRT）

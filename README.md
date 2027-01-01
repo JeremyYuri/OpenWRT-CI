@@ -2,7 +2,7 @@
 
 自用云编译项目，每周一北京时间 5:21 自动编译并发布 Release。**只保留以下两个平台**：
 
-- **ZTE ZX279132/ZX279133**（[ZWRT-ALL](.github/workflows/ZWRT-ALL.yml)）：[fxfall/ZWRT](https://github.com/fxfall/ZWRT) `next`（ZWRT Next v3.0 测试分支，Linux 7.3，四分区 ZFP 微码 + NPU flowtable + BTTL SEC 硬件加速 + 内核 BTF）。一次编译 **G7615 与 HX5-FM1Pro 两个机型**，合并为一个 Release 发布
+- **ZTE ZX279132/ZX279133**（[ZWRT-ALL](.github/workflows/ZWRT-ALL.yml)）：[fxfall/ZWRT](https://github.com/fxfall/ZWRT) `master`（ZWRT Next v3.0，Linux 7.3，四分区 ZFP 微码 + NPU flowtable + BTTL SEC 硬件加速 + 内核 BTF）。一次编译 **G7615 与 HX5-FM1Pro 两个机型**，合并为一个 Release 发布
 - **Realtek RTL9617C**（[RTL9617C-ALL](.github/workflows/RTL9617C-ALL.yml)）：[crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt) `master`（友华 PT1570-R10 4GE，Linux 6.18，APK，PON/PE/QoS-v2/IPTV-v2）
 
 项目最初从 [VIKINGYFY/OpenWRT-CI](https://github.com/VIKINGYFY/OpenWRT-CI) 起步（MIT，署名保留在 `LICENSE`），现已独立维护：**与上游不再保持 fork 关系，也不再同步上游**，工作流与脚本按本项目两个平台的需要自行裁剪。

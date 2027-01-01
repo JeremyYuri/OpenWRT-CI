@@ -29,7 +29,7 @@
 
 ## 二、ZWRT（ZTE ZX279132/ZX279133，G7615 与 HX5-FM1Pro）
 
-来源：`Config/GENERAL-ZWRT.txt` + 机型配置 `Config/ZWRT-ZX279132.txt`（G7615）、`Config/ZWRT-ZX279132-HX5-FM1Pro.txt`（HX5-FM1Pro）。两个机型并行编译，最终合并为一个 Release 发布（标签前缀 `ZWRT-ZX279132-fxfall-next-`）。
+来源：`Config/GENERAL-ZWRT.txt` + 机型配置 `Config/ZWRT-ZX279132.txt`（G7615）、`Config/ZWRT-ZX279132-HX5-FM1Pro.txt`（HX5-FM1Pro）。两个机型并行编译，最终合并为一个 Release 发布（标签前缀 `ZWRT-ZX279132-fxfall-master-`）。
 
 ### 代理
 
@@ -171,7 +171,7 @@ CONFIG_PACKAGE_luci-app-ddns=y
 
 | 工作流 | 平台配置 | 源码 |
 |---|---|---|
-| ZWRT-ALL | ZWRT-ZX279132（G7615）、ZWRT-ZX279132-HX5-FM1Pro（HX5-FM1Pro），共用 `GENERAL-ZWRT`，合并发布为一个 Release | `fxfall/ZWRT` 分支 `next` |
+| ZWRT-ALL | ZWRT-ZX279132（G7615）、ZWRT-ZX279132-HX5-FM1Pro（HX5-FM1Pro），共用 `GENERAL-ZWRT`，合并发布为一个 Release | `fxfall/ZWRT` 分支 `master` |
 | RTL9617C-ALL | RTL9617C-PT1570R10-4GE | `crysister/rtl9617c-immortalwrt` 分支 `master` |
 
 `Auto-Clean` 只保留最近 1 个 Release（`releases_keep_latest: 1`），被删版本对应的
