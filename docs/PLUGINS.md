@@ -29,7 +29,7 @@
 
 ## 二、ZWRT（ZTE ZX279132/ZX279133，G7615 与 HX5-FM1Pro）
 
-来源：`Config/GENERAL-ZWRT.txt` + 机型配置 `Config/ZWRT-ZX279132.txt`（G7615）、`Config/ZWRT-ZX279132-HX5-FM1Pro.txt`（HX5-FM1Pro）。两个机型并行编译，最终合并为一个 Release 发布（标签前缀 `ZWRT-ZX279132-fxfall-master-`）。
+来源：`Config/GENERAL-ZWRT.txt` + 机型配置 `Config/ZWRT-ZX279132.txt`（G7615）、`Config/ZWRT-ZX279132-HX5-FM1Pro.txt`（HX5-FM1Pro）。两个机型并行编译，最终合并为一个 Release 发布（标签前缀 `ZWRT-ZX279132-fxfall-master-`，固件文件名前缀 `zte-zx279132-`）。上游 `master` 将 ZX279132 与 ZX279133 拆分为独立子目标，两个机型均使用 `zx279132` 子目标。
 
 ### 代理
 
@@ -45,6 +45,7 @@
 | `zte-iptv-omcproxy` | ZWRT 自建纯 fw4 组播代理（IGMPv2/v3、MLDv2、quickleave、snooping guard） |
 | `rtp2httpd` + `luci-app-rtp2httpd` + `luci-i18n-rtp2httpd-zh-cn` | 单播转 HTTP 服务：RTP/UDP/RTSP/FCC → HTTP、内置浏览器 `/player` 与状态页；替代 `zte-iptv-msd` 运行 |
 | `zte-iptv-msd` | 仅作为 `luci-app-zte-iptv` 的编译依赖编入，默认由 `/etc/uci-defaults/98-zte-iptv-msd-off` 禁用并取消开机自启，避免与 rtp2httpd 重复订阅组播 |
+| `zte-iptv-epg-shanghai` | 可选扩展：上海电信 EPG 播放列表与自托管网页播放器；仅在启用 `zte-iptv-msd` 时生效，不改变当前 `rtp2httpd` 方案 |
 
 ### 网络、组网与 ZTE 自研功能
 
@@ -57,6 +58,19 @@
 | `luci-app-zte-audit` + `zte-audit` | ZWRT 自研 NPU 协同 L7 行为审计 |
 | `luci-app-fwupdate` + `fwupdate` | ZWRT 自研固件更新检测 |
 | `mcfast` | ZWRT 自研 eBPF 组播快速转发 |
+| `luci-app-zte-ops` + `zte-ops` + 中文包 | ZWRT 自研只读诊断工具：NPU 加速路径诊断、客户端流量台账、脱敏诊断包；无守护进程、不改配置 |
+| `luci-app-zte-oc` + 中文包 | ZX279132/ZX279133 NPU/CCI/NPPT 与 1600 MHz CPU OPP 调频（默认 `enabled='0'` 不修改频率；手动开启带 20 秒确认回滚与崩溃循环保护） |
+| `luci-app-zte-ip6-mtu` + `zte-ip6-mtu` + 中文包 | IPv6 路径 MTU 手动探测/调整（`status`/`probe`/`apply`，支持 PPPoE 8 字节开销）；默认无探测目标、不自动运行，LuCI 测量确认后才写入 WAN 接口 MTU 并重连，需先在页面或 `/etc/config/zte_ip6_mtu` 配置目标地址 |
+
+### Mesh 组网（ZMesh）
+
+| 插件 | 作用 |
+|---|---|
+| `luci-app-zmesh` + `zmeshd` + `zmeshd-ir` + `zmesh-ctl` | ZWRT 原 `zte-meshd`/`luci-app-zte-mesh` 更名而来；`CONFIG_ZMESH_BUILD_FULL=y` 全量内置 7 个协议模块（EasyMesh / TP-Link TPDS / ZTE OEM / ZML2 / ZMesh-Ext / OWRT ubus / AiMesh） |
+| `zmesh-backhaul` | 可选 802.11s 无线回程辅助脚本；默认 `backhaul_policy='wired'` 不启用，仅在 LuCI 选择无线回程时生效 |
+| `prplmesh` + `prplmesh-helper` | 由机型 profile 的 `ZTE_WIFI_MESH_PACKAGES` 带入，配置中显式固定；注意 `95-prplmesh-auto-adopt` 默认自动运行，可能与 ZMesh 主控竞争，必要时手动禁用 |
+
+> `zte-loopd`（LAN 环路检测）在 `master` 中依赖限定为 `@TARGET_zte_zx279133`，G7615/HX5-FM1Pro 使用的 `zx279132` 子目标无法选入，已不在配置中。
 
 > ZWRT 已移除全部内网穿透/异地组网包：`luci-app-zerotier`、`luci-app-natmapt`/`natmapt-notify-script-telegram`、`stuntman-client` 均不再编译，`Scripts/Packages.sh` 中对应拉取条目也已删除。
 
@@ -85,7 +99,7 @@
 | 类别 | 包 |
 |---|---|
 | 透明代理 / 卸载 | `kmod-nf-tproxy`、`kmod-nft-tproxy`、`kmod-nf-socket`、`kmod-nft-socket`、`kmod-nfnetlink-queue`、`kmod-nft-queue`、`kmod-nft-fullcone` |
-| 诊断 | `kmod-inet-diag`、`kmod-netlink-diag`、`kmod-xdp-sockets-diag`（源码树中不存在时由 defconfig 自动丢弃） |
+| 诊断 | `kmod-inet-diag`、`kmod-netlink-diag`（`kmod-xdp-sockets-diag` 在 `master` 源码树中不存在，已从配置移除） |
 | 队列与调度 | `kmod-sched-core`、`kmod-sched-cake`、`kmod-sched-bpf`、`kmod-tcp-bbr` |
 | 虚拟接口 | `kmod-dummy`、`kmod-veth`、`kmod-macvlan` |
 | WireGuard 依赖 | `kmod-wireguard`、`kmod-udptunnel4`、`kmod-udptunnel6`、`kmod-crypto-chacha20poly1305`（由 `kmod-wireguard`/`kmod-zte-fnoffload` 依赖带入） |

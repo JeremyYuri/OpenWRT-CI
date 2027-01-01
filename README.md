@@ -39,8 +39,9 @@ IPQ60XX/IPQ807X（`QCA-ALL`、`LIBWRT-ALL`）、Airoha AN7581/AN7583（`PONWRT-A
 | 分类 | 插件 |
 |---|---|
 | 代理 | ZWRT：`luci-app-prism`（源码树自带，对接 mihomo-zte / sing-box-zte，BTTL SEC 硬件加解密）；RTL9617C：`honk` + `luci-app-honk` |
-| IPTV / 组播 | ZWRT（方案 2）：`luci-app-zte-iptv`（专网/VLAN/桥接配置）+ `zte-iptv-omcproxy`（fw4 组播代理）+ `rtp2httpd`（含 `luci-app-rtp2httpd`、中文包，负责单播转 HTTP 与浏览器播放），`zte-iptv-msd` 仅作为 `luci-app-zte-iptv` 依赖编入、默认禁用；RTL9617C：`luci-app-rtl9617c-iptv-v2` + `rtl9617c-iptv-msd` + `omcproxy` + `msd_lite` |
-| ZTE 自研 / 优化 | `luci-app-zte-audit` + `zte-audit`（NPU L7 行为审计）、`luci-app-fwupdate` + `fwupdate`（固件更新检测）、`mcfast`（eBPF 组播快速转发）、`luci-app-lumen`（纯 C 轻量 DDNS/证书/反代）、`luci-app-zte-pon`（PON 状态/光功率/OMCI）、`luci-app-zte-sqm` + `sqm-npu-policy`（NPU 硬件 SQM / PCDN 高上传告警）、`luci-app-npu`（NPU 状态页） |
+| IPTV / 组播 | ZWRT（方案 2）：`luci-app-zte-iptv`（专网/VLAN/桥接配置）+ `zte-iptv-omcproxy`（fw4 组播代理）+ `rtp2httpd`（含 `luci-app-rtp2httpd`、中文包，负责单播转 HTTP 与浏览器播放），`zte-iptv-msd` 仅作为 `luci-app-zte-iptv` 依赖编入、默认禁用，另含 `zte-iptv-epg-shanghai`（上海电信 EPG 可选扩展，仅启用 `zte-iptv-msd` 时生效）；RTL9617C：`luci-app-rtl9617c-iptv-v2` + `rtl9617c-iptv-msd` + `omcproxy` + `msd_lite` |
+| ZTE 自研 / 优化 | `luci-app-zte-audit` + `zte-audit`（NPU L7 行为审计）、`luci-app-fwupdate` + `fwupdate`（固件更新检测）、`mcfast`（eBPF 组播快速转发）、`luci-app-lumen`（纯 C 轻量 DDNS/证书/反代）、`luci-app-zte-pon`（PON 状态/光功率/OMCI）、`luci-app-zte-sqm` + `sqm-npu-policy`（NPU 硬件 SQM / PCDN 高上传告警）、`luci-app-npu`（NPU 状态页）、`luci-app-zte-ops` + `zte-ops`（只读诊断 / 客户端流量台账 / 脱敏诊断包）、`luci-app-zte-oc`（NPU/CCI/NPPT 调频，默认关闭）、`luci-app-zte-ip6-mtu` + `zte-ip6-mtu`（IPv6 路径 MTU 手动探测，需先配探测目标） |
+| Mesh 组网 | `luci-app-zmesh` + `zmeshd` + `zmeshd-ir` + `zmesh-ctl` + `zmesh-backhaul`（原 `zte-meshd`/`luci-app-zte-mesh` 更名；`prplmesh`/`prplmesh-helper` 由机型 profile 带入，全量内置 7 个协议模块；802.11s 无线回程默认不启用） |
 | 网络 | ZWRT：`luci-proto-wireguard` + `wireguard-tools` + `rpcd-mod-wireguard`（`kmod-zte-fnoffload` 的 NPU 转发依赖 `kmod-wireguard`，保留完整支持）；RTL9617C：`luci-app-upnp`、`luci-app-wol`、`luci-app-zerotier`、`luci-proto-wireguard` |
 | 内网穿透 | 仅 RTL9617C 保留 `luci-app-natmapt` + `natmapt-notify-script-telegram`；ZWRT 已移除全部穿透/异地组网包（ZeroTier、NATMap、STUN 等） |
 | 存储 / 共享 | ZWRT：`luci-app-mini-diskmanager`（4IceG 上游原版）；RTL9617C：`luci-app-diskman`（sbwml）+ `automount` |
@@ -52,6 +53,7 @@ IPQ60XX/IPQ807X（`QCA-ALL`、`LIBWRT-ALL`）、Airoha AN7581/AN7583（`PONWRT-A
 - ZWRT 明确关闭：`luci-app-honk`/`honk`、`luci-app-flowproxy`、`dae`、`luci-app-zerotier`、`luci-app-natmapt`/`natmapt`、`stuntman-client`、`luci-app-msd_lite`/`msd_lite`、`luci-theme-design/aerowrt/argon/vantage`、`luci-app-vantage`、`luci-app-attendedsysupgrade`、`luci-app-wol`、`luci-app-samba4`/`kmod-fs-ksmbd`。
 - 通用关闭：`samba4`（含 `kmod-fs-ksmbd`）、`attendedsysupgrade`（`Settings.sh` 还会从 feeds 的 luci collections 里删掉该项）、`homeproxy` / `sing-box`。
 - ZWRT 的 `zte-iptv-msd` 开机自启由 `Scripts/Settings.sh` 写入的 `/etc/uci-defaults/98-zte-iptv-msd-off` 关闭，单播转发统一由 `rtp2httpd` 承担。
+- `master` 将 ZX279132 与 ZX279133 拆为独立子目标后，`zte-loopd` 的 Makefile 将依赖限定为 `@TARGET_zte_zx279133`，G7615/HX5-FM1Pro 所在的 `zx279132` 子目标无法选入，配置中已移除（保留注释说明）；`kmod-xdp-sockets-diag` 在 `master` 源码树中亦不存在，已从 ZWRT 通用配置清理。当前固件约 391 个包。
 
 # 目录说明
 
